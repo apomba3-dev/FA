@@ -1,0 +1,19 @@
+{
+  "name": "FA — Rede Social",
+  "short_name": "FA",
+  "description": "Conecta, partilha e descobre música e vídeos.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fb",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "assets/fa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

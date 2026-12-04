@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="FA — conecta, partilha e descobre música e vídeos.">
+  <title>FA — Rede Social</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/fa-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">FA</span><span>FA</span></a>
+    <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Pesquisar publicações..."></label>
+    <div class="top-actions">
+      <button class="icon-btn" id="installBtn" hidden title="Instalar FA">⇩</button>
+      <button class="avatar" id="headerAvatar" aria-label="Perfil">?</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="profile-mini">
+        <div class="avatar large" id="sideAvatar">?</div>
+        <div><strong id="sideName">Visitante</strong><small id="sideEmail">Entra para começar</small></div>
+      </div>
+      <nav>
+        <button class="nav-item active" data-view="feed"><span>⌂</span> Início</button>
+        <button class="nav-item" data-view="music"><span>♫</span> Música</button>
+        <button class="nav-item" data-view="videos"><span>▣</span> Vídeos</button>
+        <button class="nav-item" data-view="saved"><span>▱</span> Guardados</button>
+        <button class="nav-item" data-view="profile"><span>◉</span> Meu perfil</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <p class="muted">A tua comunidade começa aqui.</p>
+        <button class="btn btn-outline full" id="sideAuthBtn">Entrar / Criar conta</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="welcome-row">
+        <div><p class="eyebrow">A TUA COMUNIDADE DIGITAL</p><h1 id="viewTitle">Descobre o que está a acontecer.</h1><p class="muted" id="viewSubtitle">Música, vídeos e pessoas num só lugar.</p></div>
+        <button class="btn btn-primary" id="openComposer">＋ Criar publicação</button>
+      </section>
+
+      <section class="auth-banner" id="authBanner">
+        <div><strong>Bem-vindo à FA</strong><p>Entra ou cria uma conta para publicar, gostar e guardar conteúdos.</p></div>
+        <button class="btn btn-light" id="bannerAuthBtn">Começar</button>
+      </section>
+
+      <section class="composer card" id="composer" hidden>
+        <div class="composer-head"><div class="avatar" id="composerAvatar">?</div><div><strong>Criar publicação</strong><small class="muted">Partilha algo com a comunidade</small></div></div>
+        <textarea id="postText" rows="3" maxlength="1500" placeholder="O que queres partilhar?"></textarea>
+        <div class="upload-row">
+          <label class="upload-choice">♫ Música <input id="musicFile" type="file" accept="audio/*" hidden></label>
+          <label class="upload-choice">▣ Vídeo <input id="videoFile" type="file" accept="video/*" hidden></label>
+          <span class="muted file-name" id="selectedFile">Nenhum ficheiro selecionado</span>
+        </div>
+        <div class="composer-footer"><span class="muted">Publica apenas conteúdos teus ou autorizados.</span><button class="btn btn-primary" id="publishBtn">Publicar</button></div>
+        <div class="progress" id="uploadProgress" hidden><span></span></div>
+      </section>
+
+      <div class="feed-tools"><div class="tabs"><button class="tab active" data-filter="all">Tudo</button><button class="tab" data-filter="music">Músicas</button><button class="tab" data-filter="video">Vídeos</button></div><span class="muted" id="resultCount"></span></div>
+      <section id="feed" class="feed"><div class="empty-state"><div class="empty-icon">✦</div><h3>A preparar a tua comunidade</h3><p>As publicações aparecerão aqui quando o Firebase estiver configurado.</p></div></section>
+    </main>
+
+    <aside class="rightbar">
+      <div class="card side-card"><p class="eyebrow">FA EM DESTAQUE</p><h3>Descobre novos sons e histórias.</h3><p class="muted">Segue criadores, encontra conteúdos e cria a tua biblioteca.</p><div class="feature-art">♫</div></div>
+      <div class="card side-card"><h3>Como funciona?</h3><ul class="tips"><li>Publica conteúdos originais.</li><li>Guarda o que gostas.</li><li>Partilha com respeito.</li></ul></div>
+      <p class="footer-note">FA © <span id="year"></span> · Feito para conectar.</p>
+    </aside>
+  </div>
+
+  <nav class="mobile-nav">
+    <button class="active" data-view="feed"><span>⌂</span><small>Início</small></button>
+    <button data-view="music"><span>♫</span><small>Música</small></button>
+    <button data-view="videos"><span>▣</span><small>Vídeos</small></button>
+    <button data-view="saved"><span>▱</span><small>Guardados</small></button>
+    <button data-view="profile"><span>◉</span><small>Perfil</small></button>
+  </nav>
+
+  <dialog id="authDialog" class="modal">
+    <form method="dialog" class="modal-close"><button aria-label="Fechar">×</button></form>
+    <div class="modal-brand"><span class="brand-mark">FA</span><h2>Entra na FA</h2><p class="muted">A tua comunidade está à tua espera.</p></div>
+    <div class="auth-switch"><button class="active" id="loginTab">Entrar</button><button id="registerTab">Criar conta</button></div>
+    <form id="authForm" class="form-stack">
+      <label id="nameField" hidden>Nome completo<input id="displayName" type="text" autocomplete="name" placeholder="O teu nome"></label>
+      <label>Email<input id="email" type="email" required autocomplete="email" placeholder="nome@email.com"></label>
+      <label>Palavra-passe<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></label>
+      <button class="btn btn-primary full" id="authSubmit" type="submit">Entrar</button>
+      <p class="form-message" id="authMessage"></p>
+    </form>
+    <button class="text-btn full" id="logoutBtn" hidden>Terminar sessão</button>
+  </dialog>
+
+  <dialog id="commentsDialog" class="modal comments-modal">
+    <form method="dialog" class="modal-close"><button aria-label="Fechar">×</button></form>
+    <h2>Comentários</h2><div id="commentsList" class="comments-list"></div>
+    <form id="commentForm" class="comment-form"><input id="commentInput" maxlength="500" placeholder="Escreve um comentário..." required><button class="btn btn-primary">Enviar</button></form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
