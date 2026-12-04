@@ -1,11 +1,10 @@
-// 1) Cria um projeto em https://console.firebase.google.com/
-// 2) Adiciona uma aplicação Web e copia os dados para este ficheiro.
-// Não publiques chaves privadas ou credenciais de servidor neste ficheiro.
+
 export const firebaseConfig = {
-  apiKey: "COLOCA_A_TUA_API_KEY",
-  authDomain: "TEU-PROJETO.firebaseapp.com",
-  projectId: "TEU-PROJETO",
-  storageBucket: "TEU-PROJETO.firebasestorage.app",
-  messagingSenderId: "COLOCA_O_SENDER_ID",
-  appId: "COLOCA_O_APP_ID"
+  apiKey: "A_TUA_API_KEY",
+  authDomain: "faredesocial.firebaseapp.com",
+  projectId: "faredesocial",
+  storageBucket: "faredesocial.firebasestorage.app",
+  messagingSenderId: "641581307553",
+  appId: "1:641581307553:web:149a13b587f3abd59c02e0",
+  measurementId: "G-S96RLV64E4"
 };
