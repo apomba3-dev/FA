@@ -43,16 +43,17 @@ let stopPosts = null;
 let stopComments = null;
 
 const titles = {
-  feed: ["Publicações", "O que está a acontecer na FA."],
-  music: ["Música", "Descobre e partilha música."],
-  videos: ["Vídeos", "Vídeos partilhados na FA."],
-  images: ["Imagens", "Imagens e fotografias."],
+  feed: ["Publicações", "O que está a acontecer na FACEANGOLA."],
+  music: ["Música", "Descobre e partilha música na FACEANGOLA."],
+  videos: ["Vídeos", "Vídeos partilhados na FACEANGOLA."],
+  images: ["Imagens", "Imagens e fotografias da comunidade."],
   saved: ["Guardados", "As tuas publicações guardadas."],
-  profile: ["Meu perfil", "As tuas publicações."]
+  profile: ["Meu perfil", "As tuas publicações na FACEANGOLA."]
 };
 
 function toast(message) {
   const el = $("toast");
+  if (!el) return;
   el.textContent = message;
   el.classList.add("show");
   setTimeout(() => el.classList.remove("show"), 2800);
@@ -91,8 +92,8 @@ function setAuthMode(mode) {
   const registering = mode === "register";
 
   $("authTitle").textContent = registering
-    ? "Criar conta"
-    : "Entrar na FA";
+    ? "Criar conta na FACEANGOLA"
+    : "Entrar na FACEANGOLA";
 
   $("authName").hidden = !registering;
   $("authName").required = registering;
@@ -159,6 +160,7 @@ function listenPosts() {
     }));
 
     renderFeed();
+
   }, error => {
     console.error(error);
     $("feed").innerHTML =
@@ -295,7 +297,7 @@ async function renderFeed() {
         <div class="avatar">${safeText((post.author || "FA")[0].toUpperCase())}</div>
 
         <div class="post-author">
-          <strong>${safeText(post.author || "Utilizador FA")}</strong>
+          <strong>${safeText(post.author || "Utilizador FACEANGOLA")}</strong>
           <small>${safeText(post.type || "text")} · ${formatDate(post.createdAt)}</small>
         </div>
       </div>
@@ -360,7 +362,7 @@ async function publishPost() {
     $("mediaUrl").value = "";
     $("postType").value = "text";
 
-    toast("Publicação criada com sucesso!");
+    toast("Publicação criada na FACEANGOLA!");
 
   } catch (error) {
     console.error(error);
@@ -540,11 +542,11 @@ async function submitAuth(event) {
         displayName: name
       });
 
-      toast("Conta criada com sucesso!");
+      toast("Conta criada na FACEANGOLA!");
 
     } else {
       await signInWithEmailAndPassword(auth, email, password);
-      toast("Sessão iniciada!");
+      toast("Sessão iniciada na FACEANGOLA!");
     }
 
     $("authDialog").close();
@@ -662,14 +664,18 @@ document.querySelectorAll("[data-close]").forEach(button => {
   });
 });
 
-$("commentsDialog").addEventListener("close", () => {
-  if (stopComments) {
-    stopComments();
-    stopComments = null;
-  }
+const commentsDialog = $("commentsDialog");
 
-  activeCommentPost = null;
-});
+if (commentsDialog) {
+  commentsDialog.addEventListener("close", () => {
+    if (stopComments) {
+      stopComments();
+      stopComments = null;
+    }
+
+    activeCommentPost = null;
+  });
+}
 
 /* INÍCIO */
 setAuthMode("login");
