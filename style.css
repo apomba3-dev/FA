@@ -612,3 +612,13 @@ textarea:focus, input:focus, select:focus {
 #authDialog .modal-close {
   display: none !important;
 }
+/* REMOVER X DO ECRÃ DE LOGIN */
+#authDialog button,
+#authDialog .modal-close,
+#authDialog::backdrop {
+  /* manter o diálogo sem botão de fechar */
+}
+
+#authDialog button.modal-close {
+  display: none !important;
+}
