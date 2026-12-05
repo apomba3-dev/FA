@@ -74,6 +74,7 @@ function closeMenu() {
   $("menuBackdrop").hidden = true;
   $("menuToggle").setAttribute("aria-expanded", "false");
 }
+
 function openAuth() {
   const dialog = $("authDialog");
 
@@ -85,20 +86,29 @@ function openAuth() {
   }
 }
 
-
-
-
-
 function setAuthMode(mode) {
   authMode = mode;
   const registering = mode === "register";
-  $("authTitle").textContent = registering ? "Criar conta" : "Entrar na FA";
+
+  $("authTitle").textContent = registering
+    ? "Criar conta"
+    : "Entrar na FA";
+
   $("authName").hidden = !registering;
   $("authName").required = registering;
-  $("authSubmit").textContent = registering ? "Criar conta" : "Entrar";
+
+  $("authSubmit").textContent = registering
+    ? "Criar conta"
+    : "Entrar";
+
   $("authSwitch").textContent = registering
     ? "Já tenho uma conta"
     : "Criar uma conta";
+
+  const forgotButton = $("forgotPassword");
+  if (forgotButton) {
+    forgotButton.hidden = registering;
+  }
 }
 
 function setView(view) {
@@ -124,9 +134,14 @@ function updateUserInterface(user) {
   $("logoutBtn").hidden = !user;
   $("menuLogin").hidden = !!user;
 
-  $("menuUserName").textContent = user?.displayName || "Visitante";
-  $("menuUserEmail").textContent = user?.email || "Entra na tua conta";
-  $("headerAvatar").textContent = user?.displayName?.[0]?.toUpperCase() || "FA";
+  $("menuUserName").textContent =
+    user?.displayName || "Visitante";
+
+  $("menuUserEmail").textContent =
+    user?.email || "Entra na tua conta";
+
+  $("headerAvatar").textContent =
+    user?.displayName?.[0]?.toUpperCase() || "FA";
 }
 
 function listenPosts() {
@@ -142,6 +157,7 @@ function listenPosts() {
       id: item.id,
       ...item.data()
     }));
+
     renderFeed();
   }, error => {
     console.error(error);
@@ -176,14 +192,30 @@ function formatDate(timestamp) {
 
 async function getSaved(postId) {
   if (!currentUser) return false;
-  const ref = doc(db, "users", currentUser.uid, "saved", postId);
+
+  const ref = doc(
+    db,
+    "users",
+    currentUser.uid,
+    "saved",
+    postId
+  );
+
   const snap = await getDoc(ref);
   return snap.exists();
 }
 
 async function getLiked(postId) {
   if (!currentUser) return false;
-  const ref = doc(db, "posts", postId, "likes", currentUser.uid);
+
+  const ref = doc(
+    db,
+    "posts",
+    postId,
+    "likes",
+    currentUser.uid
+  );
+
   const snap = await getDoc(ref);
   return snap.exists();
 }
@@ -197,35 +229,45 @@ async function renderFeed() {
 
   if (currentView === "music") {
     posts = posts.filter(post => post.type === "music");
+
   } else if (currentView === "videos") {
     posts = posts.filter(post => post.type === "video");
+
   } else if (currentView === "images") {
     posts = posts.filter(post => post.type === "image");
+
   } else if (currentView === "profile") {
     posts = posts.filter(post => post.uid === currentUser?.uid);
+
   } else if (currentView === "saved") {
     if (!currentUser) {
-      feed.innerHTML = '<p class="empty">Entra na tua conta para ver os guardados.</p>';
+      feed.innerHTML =
+        '<p class="empty">Entra na tua conta para ver os guardados.</p>';
       return;
     }
 
     const savedSnapshot = await getDocs(
       collection(db, "users", currentUser.uid, "saved")
     );
+
     const savedIds = savedSnapshot.docs.map(item => item.id);
     posts = posts.filter(post => savedIds.includes(post.id));
+
   } else {
     posts = posts.filter(post => post.type === "text");
   }
 
   if (search) {
     posts = posts.filter(post =>
-      `${post.text || ""} ${post.author || ""}`.toLowerCase().includes(search)
+      `${post.text || ""} ${post.author || ""}`
+        .toLowerCase()
+        .includes(search)
     );
   }
 
   if (!posts.length) {
-    feed.innerHTML = '<p class="empty">Ainda não existem publicações nesta secção.</p>';
+    feed.innerHTML =
+      '<p class="empty">Ainda não existem publicações nesta secção.</p>';
     return;
   }
 
@@ -251,13 +293,17 @@ async function renderFeed() {
     article.innerHTML = `
       <div class="post-header">
         <div class="avatar">${safeText((post.author || "FA")[0].toUpperCase())}</div>
+
         <div class="post-author">
           <strong>${safeText(post.author || "Utilizador FA")}</strong>
           <small>${safeText(post.type || "text")} · ${formatDate(post.createdAt)}</small>
         </div>
       </div>
+
       <div class="post-text">${safeText(post.text || "")}</div>
+
       ${media}
+
       <div class="post-actions">
         <button class="action-btn ${liked ? "active" : ""}" data-action="like">♥ Gostar</button>
         <button class="action-btn" data-action="comment">💬 Comentar</button>
@@ -265,9 +311,14 @@ async function renderFeed() {
       </div>
     `;
 
-    article.querySelector('[data-action="like"]').addEventListener("click", () => toggleLike(post));
-    article.querySelector('[data-action="comment"]').addEventListener("click", () => openComments(post));
-    article.querySelector('[data-action="save"]').addEventListener("click", () => toggleSave(post));
+    article.querySelector('[data-action="like"]')
+      .addEventListener("click", () => toggleLike(post));
+
+    article.querySelector('[data-action="comment"]')
+      .addEventListener("click", () => openComments(post));
+
+    article.querySelector('[data-action="save"]')
+      .addEventListener("click", () => toggleSave(post));
 
     feed.appendChild(article);
   }
@@ -308,10 +359,13 @@ async function publishPost() {
     $("postText").value = "";
     $("mediaUrl").value = "";
     $("postType").value = "text";
+
     toast("Publicação criada com sucesso!");
+
   } catch (error) {
     console.error(error);
     toast("Erro ao publicar: " + error.message);
+
   } finally {
     $("publishBtn").disabled = false;
   }
@@ -323,10 +377,17 @@ async function toggleLike(post) {
     return;
   }
 
-  const likeRef = doc(db, "posts", post.id, "likes", currentUser.uid);
+  const likeRef = doc(
+    db,
+    "posts",
+    post.id,
+    "likes",
+    currentUser.uid
+  );
 
   try {
     const snap = await getDoc(likeRef);
+
     if (snap.exists()) {
       await deleteDoc(likeRef);
     } else {
@@ -335,7 +396,9 @@ async function toggleLike(post) {
         createdAt: serverTimestamp()
       });
     }
+
     renderFeed();
+
   } catch (error) {
     console.error(error);
     toast("Não foi possível atualizar o gosto.");
@@ -348,10 +411,17 @@ async function toggleSave(post) {
     return;
   }
 
-  const saveRef = doc(db, "users", currentUser.uid, "saved", post.id);
+  const saveRef = doc(
+    db,
+    "users",
+    currentUser.uid,
+    "saved",
+    post.id
+  );
 
   try {
     const snap = await getDoc(saveRef);
+
     if (snap.exists()) {
       await deleteDoc(saveRef);
       toast("Publicação retirada dos guardados.");
@@ -362,7 +432,9 @@ async function toggleSave(post) {
       });
       toast("Publicação guardada!");
     }
+
     renderFeed();
+
   } catch (error) {
     console.error(error);
     toast("Não foi possível guardar.");
@@ -383,7 +455,8 @@ function openComments(post) {
 function listenComments(postId) {
   if (stopComments) stopComments();
 
-  $("commentsList").innerHTML = '<p class="loading">A carregar comentários...</p>';
+  $("commentsList").innerHTML =
+    '<p class="loading">A carregar comentários...</p>';
 
   const commentsQuery = query(
     collection(db, "posts", postId, "comments"),
@@ -394,12 +467,14 @@ function listenComments(postId) {
     const list = $("commentsList");
 
     if (snapshot.empty) {
-      list.innerHTML = '<p class="empty">Ainda não existem comentários.</p>';
+      list.innerHTML =
+        '<p class="empty">Ainda não existem comentários.</p>';
       return;
     }
 
     list.innerHTML = snapshot.docs.map(item => {
       const comment = item.data();
+
       return `
         <div class="comment">
           <strong>${safeText(comment.author || "Utilizador")}</strong>
@@ -408,9 +483,11 @@ function listenComments(postId) {
         </div>
       `;
     }).join("");
+
   }, error => {
     console.error(error);
-    $("commentsList").innerHTML = '<p class="empty">Erro ao carregar comentários.</p>';
+    $("commentsList").innerHTML =
+      '<p class="empty">Erro ao carregar comentários.</p>';
   });
 }
 
@@ -435,6 +512,7 @@ async function sendComment(event) {
 
     $("commentInput").value = "";
     toast("Comentário enviado!");
+
   } catch (error) {
     console.error(error);
     toast("Erro ao enviar comentário.");
@@ -452,9 +530,18 @@ async function submitAuth(event) {
 
   try {
     if (authMode === "register") {
-      const result = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(result.user, { displayName: name });
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      await updateProfile(result.user, {
+        displayName: name
+      });
+
       toast("Conta criada com sucesso!");
+
     } else {
       await signInWithEmailAndPassword(auth, email, password);
       toast("Sessão iniciada!");
@@ -462,6 +549,31 @@ async function submitAuth(event) {
 
     $("authDialog").close();
     $("authForm").reset();
+
+  } catch (error) {
+    console.error(error);
+    $("authMessage").textContent = traduzErro(error.code);
+  }
+}
+
+/* RECUPERAR PALAVRA-PASSE */
+async function recuperarPassword() {
+  const email = $("authEmail").value.trim();
+
+  if (!email) {
+    $("authMessage").textContent =
+      "Escreve primeiro o teu email.";
+
+    $("authEmail").focus();
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+
+    $("authMessage").textContent =
+      "Se a conta estiver registada, receberás um email com o link de recuperação. Verifica também o spam.";
+
   } catch (error) {
     console.error(error);
     $("authMessage").textContent = traduzErro(error.code);
@@ -470,12 +582,25 @@ async function submitAuth(event) {
 
 function traduzErro(code) {
   const messages = {
-    "auth/email-already-in-use": "Este email já está registado.",
-    "auth/invalid-email": "O email não é válido.",
-    "auth/weak-password": "A palavra-passe deve ter pelo menos 6 caracteres.",
-    "auth/invalid-credential": "Email ou palavra-passe incorretos.",
-    "auth/network-request-failed": "Verifica a tua ligação à internet."
+    "auth/email-already-in-use":
+      "Este email já está registado.",
+
+    "auth/invalid-email":
+      "O email não é válido.",
+
+    "auth/weak-password":
+      "A palavra-passe deve ter pelo menos 6 caracteres.",
+
+    "auth/invalid-credential":
+      "Email ou palavra-passe incorretos.",
+
+    "auth/network-request-failed":
+      "Verifica a tua ligação à internet.",
+
+    "auth/too-many-requests":
+      "Muitas tentativas. Tenta novamente mais tarde."
   };
+
   return messages[code] || "Ocorreu um erro. Tenta novamente.";
 }
 
@@ -483,27 +608,42 @@ function traduzErro(code) {
 on("menuToggle", "click", openMenu);
 on("menuClose", "click", closeMenu);
 on("menuBackdrop", "click", closeMenu);
+
 on("homeLink", "click", event => {
   event.preventDefault();
   setView("feed");
 });
 
 document.querySelectorAll(".nav-item").forEach(button => {
-  button.addEventListener("click", () => setView(button.dataset.view));
+  button.addEventListener("click", () => {
+    setView(button.dataset.view);
+  });
 });
 
 /* AUTENTICAÇÃO */
 on("menuLogin", "click", openAuth);
 on("bannerLogin", "click", openAuth);
-on("headerAvatar", "click", () => currentUser ? setView("profile") : openAuth());
-on("authSwitch", "click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+
+on("headerAvatar", "click", () => {
+  currentUser ? setView("profile") : openAuth();
+});
+
+on("authSwitch", "click", () => {
+  setAuthMode(authMode === "login" ? "register" : "login");
+});
+
 on("authForm", "submit", submitAuth);
+
+/* BOTÃO DE RECUPERAÇÃO */
+on("forgotPassword", "click", recuperarPassword);
+
 on("logoutBtn", "click", async () => {
   try {
     await signOut(auth);
     closeMenu();
     setView("feed");
     toast("Sessão terminada.");
+
   } catch (error) {
     toast("Não foi possível sair.");
   }
@@ -517,6 +657,7 @@ on("searchInput", "input", renderFeed);
 document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => {
     const dialog = $(button.dataset.close);
+
     if (dialog?.open) dialog.close();
   });
 });
@@ -526,6 +667,7 @@ $("commentsDialog").addEventListener("close", () => {
     stopComments();
     stopComments = null;
   }
+
   activeCommentPost = null;
 });
 
@@ -544,6 +686,7 @@ onAuthStateChanged(auth, user => {
     openAuth();
   } else {
     const dialog = $("authDialog");
+
     if (dialog.open) dialog.close();
   }
 });
