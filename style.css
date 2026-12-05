@@ -495,3 +495,37 @@ textarea:focus, input:focus, select:focus {
     flex-direction: column;
   }
 }
+
+/* CORREÇÃO: LOGIN EM ECRÃ INTEIRO */
+#authDialog[open] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 20px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  background: #f5f7fb !important;
+  color: #172033 !important;
+}
+
+#authDialog[open] form {
+  width: 100% !important;
+  max-width: 450px !important;
+  min-height: 100% !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+#authDialog::backdrop {
+  background: #f5f7fb !important;
+}
