@@ -528,13 +528,6 @@ $("commentsDialog").addEventListener("close", () => {
   activeCommentPost = null;
 });
 
-/* ESTADO DA CONTA */
-onAuthStateChanged(auth, user => {
-  updateUserInterface(user);
-  listenPosts();
-});
-
-
 /* INÍCIO */
 setAuthMode("login");
 setView("feed");
