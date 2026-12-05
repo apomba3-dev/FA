@@ -48,7 +48,8 @@
   </div>
 </aside>
 
-<main class="main-content">
+
+<main class="main-content" id="mainContent" hidden>
   <section class="welcome-row">
     <div>
       <h1 id="viewTitle">Publicações</h1>
@@ -64,14 +65,12 @@
   <section id="composer" class="composer" hidden>
     <h2>Criar publicação</h2>
     <textarea id="postText" placeholder="O que queres partilhar?"></textarea>
-
     <select id="postType">
       <option value="text">Publicação de texto</option>
       <option value="music">Música</option>
       <option value="video">Vídeo</option>
       <option value="image">Imagem</option>
     </select>
-
     <input id="mediaUrl" type="url" placeholder="Link da música, vídeo ou imagem (opcional)">
     <button id="publishBtn" class="primary-btn">Publicar</button>
   </section>
@@ -80,6 +79,9 @@
     <p class="loading">A carregar publicações...</p>
   </section>
 </main>
+
+
+  
 
 <!-- AUTENTICAÇÃO -->
 <dialog id="authDialog" class="modal">
