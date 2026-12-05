@@ -534,6 +534,9 @@ setView("feed");
 
 onAuthStateChanged(auth, user => {
   updateUserInterface(user);
+
+  $("mainContent").hidden = false;
+
   listenPosts();
 
   if (!user) {
