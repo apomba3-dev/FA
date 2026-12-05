@@ -1,6 +1,5 @@
-
 export const firebaseConfig = {
-  apiKey: "A_TUA_API_KEY",
+  apiKey: "A_CHAVE_COPIADA_DO_FIREBASE",
   authDomain: "faredesocial.firebaseapp.com",
   projectId: "faredesocial",
   storageBucket: "faredesocial.firebasestorage.app",
