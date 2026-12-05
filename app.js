@@ -534,6 +534,19 @@ onAuthStateChanged(auth, user => {
   listenPosts();
 });
 
+
 /* INÍCIO */
 setAuthMode("login");
 setView("feed");
+
+onAuthStateChanged(auth, user => {
+  updateUserInterface(user);
+  listenPosts();
+
+  if (!user) {
+    openAuth();
+  } else {
+    const dialog = $("authDialog");
+    if (dialog.open) dialog.close();
+  }
+});
