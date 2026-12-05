@@ -607,3 +607,8 @@ textarea:focus, input:focus, select:focus {
   right: 18px;
   z-index: 5;
 }
+
+/* ESCONDER X APENAS NO LOGIN DA FA */
+#authDialog .modal-close {
+  display: none !important;
+}
