@@ -1,6 +1,6 @@
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyDDxWEMJcz1BoVK7aJ_Bjds-zxQZJnmmvY",
+  apiKey: "AIzaSyDDxWEMJcz1BoVK7a_J_Bds-zxQZJnmmvY",
   authDomain: "faredesocial.firebaseapp.com",
   projectId: "faredesocial",
   storageBucket: "faredesocial.firebasestorage.app",
