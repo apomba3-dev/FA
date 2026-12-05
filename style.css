@@ -529,3 +529,81 @@ textarea:focus, input:focus, select:focus {
 #authDialog::backdrop {
   background: #f5f7fb !important;
 }
+
+/* FA - LOGIN VERDADEIRAMENTE EM ECRÃ INTEIRO */
+
+#authDialog {
+  position: fixed !important;
+  inset: 0 !important;
+  display: none;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: 100% !important;
+  max-height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #f5f7fb !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+
+#authDialog[open] {
+  display: flex !important;
+  flex-direction: column;
+}
+
+#authDialog::backdrop {
+  background: #f5f7fb !important;
+}
+
+#authDialog form {
+  width: 100% !important;
+  max-width: 480px !important;
+  min-height: 100% !important;
+  margin: auto !important;
+  padding: 90px 25px 35px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+#authDialog::before {
+  content: "FA";
+  display: block;
+  position: absolute;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #0000ff;
+  font-size: 55px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+#authDialog h2 {
+  color: #0000ff !important;
+  font-size: 30px;
+  text-align: center;
+}
+
+#authDialog input {
+  padding: 16px;
+  border-radius: 13px;
+  margin-bottom: 15px;
+}
+
+#authDialog .primary-btn {
+  padding: 16px;
+  font-size: 16px;
+}
+
+#authDialog .modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 5;
+}
