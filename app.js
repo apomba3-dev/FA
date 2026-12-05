@@ -14,946 +14,517 @@ import {
   getFirestore,
   collection,
   addDoc,
+  onSnapshot,
   query,
   orderBy,
-  onSnapshot,
   serverTimestamp,
   doc,
-  updateDoc,
-  arrayUnion,
-  arrayRemove
+  getDoc,
+  setDoc,
+  deleteDoc,
+  getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 import { firebaseConfig } from "./firebase-config.js";
 
-/* =========================
-   ESTADO DA APLICAÇÃO
-========================= */
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
 
-let app = null;
-let auth = null;
-let db = null;
-
 let currentUser = null;
-let posts = [];
 let currentView = "feed";
-let currentCommentPost = null;
+let allPosts = [];
+let activeCommentPost = null;
 let authMode = "login";
-let deferredInstall = null;
-let unsubscribePosts = null;
+let stopPosts = null;
+let stopComments = null;
 
-const configReady =
-  firebaseConfig &&
-  firebaseConfig.apiKey &&
-  !firebaseConfig.apiKey.startsWith("COLOCA_") &&
-  firebaseConfig.projectId &&
-  !firebaseConfig.projectId.startsWith("TEU-");
-
-/* =========================
-   FUNÇÕES AUXILIARES
-========================= */
-
-function on(id, event, callback) {
-  const element = $(id);
-  if (element) {
-    element.addEventListener(event, callback);
-  }
-}
-
-function setText(id, value) {
-  const element = $(id);
-  if (element) {
-    element.textContent = value;
-  }
-}
+const titles = {
+  feed: ["Publicações", "O que está a acontecer na FA."],
+  music: ["Música", "Descobre e partilha música."],
+  videos: ["Vídeos", "Vídeos partilhados na FA."],
+  images: ["Imagens", "Imagens e fotografias."],
+  saved: ["Guardados", "As tuas publicações guardadas."],
+  profile: ["Meu perfil", "As tuas publicações."]
+};
 
 function toast(message) {
-  const element = $("toast");
-
-  if (!element) {
-    console.log(message);
-    return;
-  }
-
-  element.textContent = message;
-  element.classList.add("show");
-
-  setTimeout(() => {
-    element.classList.remove("show");
-  }, 2800);
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2800);
 }
 
-function initials(name) {
-  return (name || "?")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(x => x[0])
-    .join("")
-    .toUpperCase();
+function on(id, event, callback) {
+  const el = $(id);
+  if (el) el.addEventListener(event, callback);
 }
-
-function safe(value) {
-  return String(value || "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-function dateLabel(timestamp) {
-  if (!timestamp) return "Agora";
-
-  const date = timestamp.toDate
-    ? timestamp.toDate()
-    : new Date(timestamp);
-
-  if (Number.isNaN(date.getTime())) return "Agora";
-
-  return date.toLocaleString("pt-PT", {
-    dateStyle: "medium",
-    timeStyle: "short"
-  });
-}
-
-function getUserName(user) {
-  return (
-    user?.displayName ||
-    user?.email?.split("@")[0] ||
-    "Visitante"
-  );
-}
-
-/* =========================
-   MENU PRINCIPAL
-========================= */
 
 function openMenu() {
-  const menu = $("mainMenu");
-  const backdrop = $("menuBackdrop");
-  const toggle = $("menuToggle");
-
-  if (!menu || !backdrop) {
-    console.error("Menu não encontrado. Verifica o index.html.");
-    return;
-  }
-
-  menu.hidden = false;
-  backdrop.hidden = false;
-
-  if (toggle) {
-    toggle.setAttribute("aria-expanded", "true");
-  }
-
-  document.body.style.overflow = "hidden";
+  $("mainMenu").hidden = false;
+  $("menuBackdrop").hidden = false;
+  $("menuToggle").setAttribute("aria-expanded", "true");
 }
 
 function closeMenu() {
-  const menu = $("mainMenu");
-  const backdrop = $("menuBackdrop");
-  const toggle = $("menuToggle");
-
-  if (menu) menu.hidden = true;
-  if (backdrop) backdrop.hidden = true;
-
-  if (toggle) {
-    toggle.setAttribute("aria-expanded", "false");
-  }
-
-  document.body.style.overflow = "";
+  $("mainMenu").hidden = true;
+  $("menuBackdrop").hidden = true;
+  $("menuToggle").setAttribute("aria-expanded", "false");
 }
-
-on("menuToggle", "click", () => {
-  const menu = $("mainMenu");
-
-  if (!menu) {
-    toast("Não foi encontrado o menu. Verifica o index.html.");
-    return;
-  }
-
-  if (menu.hidden) {
-    openMenu();
-  } else {
-    closeMenu();
-  }
-});
-
-on("menuClose", "click", closeMenu);
-on("menuBackdrop", "click", closeMenu);
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeMenu();
-  }
-});
-
-on("homeLink", "click", event => {
-  event.preventDefault();
-  setView("feed");
-});
-
-/* =========================
-   UTILIZADOR
-========================= */
-
-function updateUserUI(user) {
-  const name = getUserName(user);
-
-  ["sideAvatar", "headerAvatar", "composerAvatar"].forEach(id => {
-    setText(id, initials(name));
-  });
-
-  setText("sideName", name);
-  setText("sideEmail", user?.email || "Entra para começar");
-
-  if ($("authBanner")) {
-    $("authBanner").hidden = !!user;
-  }
-
-  setText(
-    "sideAuthBtn",
-    user ? "Terminar sessão" : "Entrar / Criar conta"
-  );
-
-  if ($("logoutBtn")) {
-    $("logoutBtn").hidden = !user;
-  }
-
-  if ($("composer")) {
-    $("composer").hidden =
-      !user || currentView !== "feed";
-  }
-}
-
-/* =========================
-   AUTENTICAÇÃO
-========================= */
 
 function openAuth() {
-  const dialog = $("authDialog");
-
-  if (!dialog) {
-    toast("Janela de autenticação não encontrada.");
-    return;
-  }
-
-  if (!dialog.open) {
-    dialog.showModal();
-  }
-
-  setText("authMessage", "");
-
-  if ($("logoutBtn")) {
-    $("logoutBtn").hidden = !currentUser;
-  }
+  $("authMessage").textContent = "";
+  $("authDialog").showModal();
 }
 
 function setAuthMode(mode) {
   authMode = mode;
-
-  if ($("loginTab")) {
-    $("loginTab").classList.toggle("active", mode === "login");
-  }
-
-  if ($("registerTab")) {
-    $("registerTab").classList.toggle("active", mode === "register");
-  }
-
-  if ($("nameField")) {
-    $("nameField").hidden = mode !== "register";
-  }
-
-  setText(
-    "authSubmit",
-    mode === "login" ? "Entrar" : "Criar conta"
-  );
-
-  if ($("password")) {
-    $("password").autocomplete =
-      mode === "login" ? "current-password" : "new-password";
-  }
-
-  setText("authMessage", "");
+  const registering = mode === "register";
+  $("authTitle").textContent = registering ? "Criar conta" : "Entrar na FA";
+  $("authName").hidden = !registering;
+  $("authName").required = registering;
+  $("authSubmit").textContent = registering ? "Criar conta" : "Entrar";
+  $("authSwitch").textContent = registering
+    ? "Já tenho uma conta"
+    : "Criar uma conta";
 }
-
-async function authSubmit(event) {
-  event.preventDefault();
-
-  const submitButton = $("authSubmit");
-
-  if (submitButton) submitButton.disabled = true;
-
-  try {
-    const email = $("email")?.value.trim();
-    const password = $("password")?.value;
-
-    if (!email || !password) {
-      throw new Error("Preenche o email e a palavra-passe.");
-    }
-
-    if (authMode === "register") {
-      const name = $("displayName")?.value.trim();
-
-      if (!name) {
-        throw new Error("Escreve o teu nome.");
-      }
-
-      const result = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      await updateProfile(result.user, {
-        displayName: name
-      });
-
-      currentUser = result.user;
-      updateUserUI(result.user);
-
-      toast("Conta criada com sucesso!");
-
-    } else {
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      toast("Sessão iniciada com sucesso!");
-    }
-
-    $("authDialog")?.close();
-
-  } catch (error) {
-    console.error(error);
-
-    const messages = {
-      "auth/email-already-in-use": "Este email já está registado.",
-      "auth/invalid-email": "Email inválido.",
-      "auth/weak-password": "A palavra-passe deve ter pelo menos 6 caracteres.",
-      "auth/invalid-credential": "Email ou palavra-passe incorretos.",
-      "auth/network-request-failed": "Verifica a tua ligação à internet."
-    };
-
-    setText(
-      "authMessage",
-      messages[error.code] || error.message || "Não foi possível entrar."
-    );
-
-  } finally {
-    if (submitButton) submitButton.disabled = false;
-  }
-}
-
-/* =========================
-   COMENTÁRIOS
-========================= */
-
-function renderComments() {
-  const list = $("commentsList");
-
-  if (!list || !currentCommentPost) return;
-
-  const post = posts.find(p => p.id === currentCommentPost);
-  const comments = post?.comments || [];
-
-  if (!comments.length) {
-    list.innerHTML = `
-      <p class="muted">Ainda não há comentários.</p>
-    `;
-    return;
-  }
-
-  list.innerHTML = comments.map(comment => `
-    <div class="comment">
-      <strong>${safe(comment.name || "Utilizador")}</strong>
-      <p>${safe(comment.text)}</p>
-      <small>${dateLabel(comment.createdAt)}</small>
-    </div>
-  `).join("");
-}
-
-function openComments(id) {
-  currentCommentPost = id;
-
-  const dialog = $("commentsDialog");
-
-  if (!dialog) {
-    toast("Janela de comentários não encontrada.");
-    return;
-  }
-
-  if (!dialog.open) {
-    dialog.showModal();
-  }
-
-  renderComments();
-}
-
-async function sendComment(event) {
-  event.preventDefault();
-
-  if (!currentUser) {
-    openAuth();
-    return;
-  }
-
-  const input = $("commentInput");
-  const text = input?.value.trim();
-
-  if (!text || !currentCommentPost) return;
-
-  const post = posts.find(p => p.id === currentCommentPost);
-
-  if (!post) {
-    toast("Esta publicação já não está disponível.");
-    return;
-  }
-
-  const submitButton = $("commentForm")?.querySelector(
-    'button[type="submit"]'
-  );
-
-  if (submitButton) submitButton.disabled = true;
-
-  try {
-    await updateDoc(
-      doc(db, "posts", currentCommentPost),
-      {
-        comments: arrayUnion({
-          uid: currentUser.uid,
-          name: getUserName(currentUser),
-          text,
-          createdAt: Date.now()
-        })
-      }
-    );
-
-    if (input) input.value = "";
-
-    toast("Comentário enviado!");
-
-  } catch (error) {
-    console.error("Erro ao comentar:", error);
-
-    toast(
-      "Não foi possível comentar. Verifica as regras do Firestore."
-    );
-
-  } finally {
-    if (submitButton) submitButton.disabled = false;
-  }
-}
-
-/* =========================
-   PUBLICAÇÕES
-========================= */
-
-function renderFeed() {
-  const feed = $("feed");
-
-  if (!feed) return;
-
-  const term = $("searchInput")?.value.trim().toLowerCase() || "";
-
-  const shown = posts.filter(post => {
-    let matchesView = false;
-
-    if (currentView === "feed") {
-      matchesView = post.type === "text" || !post.type;
-    }
-
-    if (currentView === "music") {
-      matchesView = post.type === "music";
-    }
-
-    if (currentView === "videos") {
-      matchesView = post.type === "video";
-    }
-
-    if (currentView === "images") {
-      matchesView = post.type === "image";
-    }
-
-    if (currentView === "saved") {
-      matchesView = !!currentUser &&
-        (post.savedBy || []).includes(currentUser.uid);
-    }
-
-    if (currentView === "profile") {
-      matchesView = post.uid === currentUser?.uid;
-    }
-
-    const matchesSearch =
-      !term ||
-      (post.text || "").toLowerCase().includes(term) ||
-      (post.authorName || "").toLowerCase().includes(term) ||
-      (post.fileName || "").toLowerCase().includes(term);
-
-    return matchesView && matchesSearch;
-  });
-
-  setText("resultCount", `${shown.length} publicação(ões)`);
-
-  if (!shown.length) {
-    const messages = {
-      feed: "Ainda não existem publicações.",
-      music: "Ainda não existem músicas nesta secção.",
-      videos: "Ainda não existem vídeos nesta secção.",
-      images: "Ainda não existem imagens nesta secção.",
-      saved: "Ainda não guardaste nenhuma publicação.",
-      profile: "Ainda não tens publicações."
-    };
-
-    feed.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">✦</div>
-        <h3>Nada por aqui ainda</h3>
-        <p>${messages[currentView] || "As publicações aparecerão aqui."}</p>
-      </div>
-    `;
-
-    renderComments();
-    return;
-  }
-
-  feed.innerHTML = shown.map(post => {
-    const liked =
-      !!currentUser &&
-      (post.likes || []).includes(currentUser.uid);
-
-    const saved =
-      !!currentUser &&
-      (post.savedBy || []).includes(currentUser.uid);
-
-    let media = "";
-
-    if (post.type === "music" && post.mediaUrl) {
-      media = `
-        <div class="audio-panel">
-          <div class="audio-art">♫</div>
-          <div class="audio-info">
-            <strong>${safe(post.fileName || "Faixa de áudio")}</strong>
-            <small>Áudio partilhado na FA</small>
-            <audio controls preload="metadata"
-              src="${safe(post.mediaUrl)}"></audio>
-          </div>
-        </div>
-      `;
-    }
-
-    if (post.type === "video" && post.mediaUrl) {
-      media = `
-        <video class="media-player"
-          controls playsinline preload="metadata"
-          src="${safe(post.mediaUrl)}"></video>
-      `;
-    }
-
-    if (post.type === "image" && post.mediaUrl) {
-      media = `
-        <img class="media-player"
-          src="${safe(post.mediaUrl)}"
-          alt="${safe(post.fileName || "Imagem publicada na FA")}"
-          loading="lazy">
-      `;
-    }
-
-    const download =
-      post.allowDownload && post.mediaUrl
-        ? `
-          <a class="action-btn download"
-            href="${safe(post.mediaUrl)}"
-            download="${safe(post.fileName || "FA-media")}"
-            target="_blank" rel="noopener">
-            ⇩ Baixar
-          </a>
-        `
-        : "";
-
-    return `
-      <article class="post card" data-post="${safe(post.id)}">
-
-        <div class="post-head">
-          <div class="avatar">
-            ${safe(initials(post.authorName))}
-          </div>
-
-          <div class="post-author">
-            <strong>${safe(post.authorName || "Utilizador FA")}</strong>
-            <small>${dateLabel(post.createdAt)}</small>
-          </div>
-
-          ${
-            post.uid === currentUser?.uid
-              ? `<span class="post-menu" title="A tua publicação">•••</span>`
-              : ""
-          }
-        </div>
-
-        ${post.text ? `<p class="post-text">${safe(post.text)}</p>` : ""}
-
-        ${media}
-
-        <div class="post-actions">
-
-          <button class="action-btn ${liked ? "liked" : ""}"
-            data-action="like" data-id="${safe(post.id)}">
-            ${liked ? "♥ Gostaste" : "♡ Gostar"} · ${(post.likes || []).length}
-          </button>
-
-          <button class="action-btn"
-            data-action="comments" data-id="${safe(post.id)}">
-            ◯ Comentar · ${(post.comments || []).length}
-          </button>
-
-          <button class="action-btn ${saved ? "liked" : ""}"
-            data-action="save" data-id="${safe(post.id)}">
-            ${saved ? "▣ Guardado" : "▱ Guardar"}
-          </button>
-
-          ${download}
-
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  renderComments();
-}
-
-/* =========================
-   NAVEGAÇÃO
-========================= */
 
 function setView(view) {
-  const allowedViews = [
-    "feed",
-    "music",
-    "videos",
-    "images",
-    "saved",
-    "profile"
-  ];
-
-  if (!allowedViews.includes(view)) return;
-
   currentView = view;
+  const info = titles[view] || titles.feed;
 
-  const titles = {
-    feed: [
-      "Publicações",
-      "Acompanha o que a comunidade está a partilhar."
-    ],
-    music: [
-      "Música",
-      "Descobre músicas partilhadas pela comunidade."
-    ],
-    videos: [
-      "Vídeos",
-      "Assiste aos vídeos da comunidade FA."
-    ],
-    images: [
-      "Imagens",
-      "Descobre fotografias partilhadas na FA."
-    ],
-    saved: [
-      "Guardados",
-      "Os conteúdos que escolheste guardar."
-    ],
-    profile: [
-      "Meu perfil",
-      "As tuas publicações na comunidade."
-    ]
-  };
+  $("viewTitle").textContent = info[0];
+  $("viewSubtitle").textContent = info[1];
 
-  setText("viewTitle", titles[view][0]);
-  setText("viewSubtitle", titles[view][1]);
-
-  document.querySelectorAll("[data-view]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.view === view
-    );
+  document.querySelectorAll(".nav-item").forEach(button => {
+    button.classList.toggle("active", button.dataset.view === view);
   });
-
-  if ($("composer")) {
-    $("composer").hidden = !currentUser || view !== "feed";
-  }
-
-  if ($("openComposer")) {
-    $("openComposer").hidden = view !== "feed";
-  }
 
   closeMenu();
   renderFeed();
 }
 
-/* =========================
-   FIRESTORE
-========================= */
+function updateUserInterface(user) {
+  currentUser = user;
+
+  $("authBanner").hidden = !!user;
+  $("composer").hidden = !user;
+  $("logoutBtn").hidden = !user;
+  $("menuLogin").hidden = !!user;
+
+  $("menuUserName").textContent = user?.displayName || "Visitante";
+  $("menuUserEmail").textContent = user?.email || "Entra na tua conta";
+  $("headerAvatar").textContent = user?.displayName?.[0]?.toUpperCase() || "FA";
+}
 
 function listenPosts() {
-  if (!db) return;
-
-  if (unsubscribePosts) {
-    unsubscribePosts();
-    unsubscribePosts = null;
-  }
+  if (stopPosts) stopPosts();
 
   const postsQuery = query(
     collection(db, "posts"),
     orderBy("createdAt", "desc")
   );
 
-  unsubscribePosts = onSnapshot(
-    postsQuery,
-    snapshot => {
-      posts = snapshot.docs.map(document => ({
-        id: document.id,
-        ...document.data()
-      }));
-
-      renderFeed();
-    },
-    error => {
-      console.error("Erro ao carregar publicações:", error);
-
-      toast(
-        "Erro ao carregar publicações. Verifica as regras do Firestore."
-      );
-    }
-  );
+  stopPosts = onSnapshot(postsQuery, snapshot => {
+    allPosts = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+    renderFeed();
+  }, error => {
+    console.error(error);
+    $("feed").innerHTML =
+      '<p class="empty">Não foi possível carregar as publicações. Verifica as regras do Firestore.</p>';
+  });
 }
 
-/* =========================
-   CRIAR PUBLICAÇÃO
-========================= */
+function safeText(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-async function publish() {
+function validHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function formatDate(timestamp) {
+  if (!timestamp?.toDate) return "Agora";
+  return timestamp.toDate().toLocaleString("pt-PT");
+}
+
+async function getSaved(postId) {
+  if (!currentUser) return false;
+  const ref = doc(db, "users", currentUser.uid, "saved", postId);
+  const snap = await getDoc(ref);
+  return snap.exists();
+}
+
+async function getLiked(postId) {
+  if (!currentUser) return false;
+  const ref = doc(db, "posts", postId, "likes", currentUser.uid);
+  const snap = await getDoc(ref);
+  return snap.exists();
+}
+
+async function renderFeed() {
+  const feed = $("feed");
+  if (!feed) return;
+
+  let posts = [...allPosts];
+  const search = $("searchInput").value.trim().toLowerCase();
+
+  if (currentView === "music") {
+    posts = posts.filter(post => post.type === "music");
+  } else if (currentView === "videos") {
+    posts = posts.filter(post => post.type === "video");
+  } else if (currentView === "images") {
+    posts = posts.filter(post => post.type === "image");
+  } else if (currentView === "profile") {
+    posts = posts.filter(post => post.uid === currentUser?.uid);
+  } else if (currentView === "saved") {
+    if (!currentUser) {
+      feed.innerHTML = '<p class="empty">Entra na tua conta para ver os guardados.</p>';
+      return;
+    }
+
+    const savedSnapshot = await getDocs(
+      collection(db, "users", currentUser.uid, "saved")
+    );
+    const savedIds = savedSnapshot.docs.map(item => item.id);
+    posts = posts.filter(post => savedIds.includes(post.id));
+  } else {
+    posts = posts.filter(post => post.type === "text");
+  }
+
+  if (search) {
+    posts = posts.filter(post =>
+      `${post.text || ""} ${post.author || ""}`.toLowerCase().includes(search)
+    );
+  }
+
+  if (!posts.length) {
+    feed.innerHTML = '<p class="empty">Ainda não existem publicações nesta secção.</p>';
+    return;
+  }
+
+  feed.innerHTML = "";
+
+  for (const post of posts) {
+    const liked = await getLiked(post.id);
+    const saved = await getSaved(post.id);
+
+    const article = document.createElement("article");
+    article.className = "post";
+
+    const media = post.mediaUrl && validHttpUrl(post.mediaUrl)
+      ? post.type === "image"
+        ? `<img class="post-media" src="${safeText(post.mediaUrl)}" alt="Imagem publicada">`
+        : post.type === "video"
+          ? `<a href="${safeText(post.mediaUrl)}" target="_blank" rel="noopener">▶ Abrir vídeo</a>`
+          : post.type === "music"
+            ? `<a href="${safeText(post.mediaUrl)}" target="_blank" rel="noopener">🎵 Ouvir música</a>`
+            : ""
+      : "";
+
+    article.innerHTML = `
+      <div class="post-header">
+        <div class="avatar">${safeText((post.author || "FA")[0].toUpperCase())}</div>
+        <div class="post-author">
+          <strong>${safeText(post.author || "Utilizador FA")}</strong>
+          <small>${safeText(post.type || "text")} · ${formatDate(post.createdAt)}</small>
+        </div>
+      </div>
+      <div class="post-text">${safeText(post.text || "")}</div>
+      ${media}
+      <div class="post-actions">
+        <button class="action-btn ${liked ? "active" : ""}" data-action="like">♥ Gostar</button>
+        <button class="action-btn" data-action="comment">💬 Comentar</button>
+        <button class="action-btn ${saved ? "active" : ""}" data-action="save">🔖 Guardar</button>
+      </div>
+    `;
+
+    article.querySelector('[data-action="like"]').addEventListener("click", () => toggleLike(post));
+    article.querySelector('[data-action="comment"]').addEventListener("click", () => openComments(post));
+    article.querySelector('[data-action="save"]').addEventListener("click", () => toggleSave(post));
+
+    feed.appendChild(article);
+  }
+}
+
+async function publishPost() {
   if (!currentUser) {
     openAuth();
     return;
   }
 
-  if (currentView !== "feed") {
-    toast("Abre a página Publicações para escrever.");
+  const text = $("postText").value.trim();
+  const type = $("postType").value;
+  const mediaUrl = $("mediaUrl").value.trim();
+
+  if (!text && !mediaUrl) {
+    toast("Escreve alguma coisa ou coloca um link.");
     return;
   }
 
-  const input = $("postText");
-  const text = input?.value.trim();
-
-  if (!text) {
-    toast("Escreve alguma coisa antes de publicar.");
+  if (mediaUrl && !validHttpUrl(mediaUrl)) {
+    toast("O link deve começar por http:// ou https://");
     return;
   }
 
-  const button = $("publishBtn");
-
-  if (button) button.disabled = true;
+  $("publishBtn").disabled = true;
 
   try {
     await addDoc(collection(db, "posts"), {
       uid: currentUser.uid,
-      authorName: getUserName(currentUser),
+      author: currentUser.displayName || currentUser.email,
       text,
-      type: "text",
-      mediaUrl: "",
-      fileName: "",
-      allowDownload: false,
-      likes: [],
-      savedBy: [],
-      comments: [],
+      type,
+      mediaUrl,
       createdAt: serverTimestamp()
     });
 
-    if (input) input.value = "";
-
-    if ($("composer")) {
-      $("composer").hidden = true;
-    }
-
-    toast("Publicação partilhada com sucesso!");
-
+    $("postText").value = "";
+    $("mediaUrl").value = "";
+    $("postType").value = "text";
+    toast("Publicação criada com sucesso!");
   } catch (error) {
-    console.error("Erro ao publicar:", error);
-
-    toast(
-      error.message || "Erro ao publicar. Verifica as regras do Firestore."
-    );
-
+    console.error(error);
+    toast("Erro ao publicar: " + error.message);
   } finally {
-    if (button) button.disabled = false;
+    $("publishBtn").disabled = false;
   }
 }
 
-/* =========================
-   GOSTAR E GUARDAR
-========================= */
-
-async function mutatePost(id, action) {
+async function toggleLike(post) {
   if (!currentUser) {
     openAuth();
     return;
   }
 
-  const post = posts.find(item => item.id === id);
-
-  if (!post) return;
-
-  const field = action === "like" ? "likes" : "savedBy";
-  const values = post[field] || [];
-  const alreadyDone = values.includes(currentUser.uid);
+  const likeRef = doc(db, "posts", post.id, "likes", currentUser.uid);
 
   try {
-    await updateDoc(doc(db, "posts", id), {
-      [field]: alreadyDone
-        ? arrayRemove(currentUser.uid)
-        : arrayUnion(currentUser.uid)
-    });
-
+    const snap = await getDoc(likeRef);
+    if (snap.exists()) {
+      await deleteDoc(likeRef);
+    } else {
+      await setDoc(likeRef, {
+        uid: currentUser.uid,
+        createdAt: serverTimestamp()
+      });
+    }
+    renderFeed();
   } catch (error) {
-    console.error("Erro ao atualizar publicação:", error);
-
-    toast(
-      "Não foi possível atualizar. Verifica as regras do Firestore."
-    );
+    console.error(error);
+    toast("Não foi possível atualizar o gosto.");
   }
 }
 
-/* =========================
-   EVENTOS DOS BOTÕES
-========================= */
-
-if ($("year")) {
-  $("year").textContent = new Date().getFullYear();
-}
-
-on("openComposer", "click", () => {
+async function toggleSave(post) {
   if (!currentUser) {
     openAuth();
     return;
   }
 
-  if ($("composer")) {
-    $("composer").hidden = false;
+  const saveRef = doc(db, "users", currentUser.uid, "saved", post.id);
+
+  try {
+    const snap = await getDoc(saveRef);
+    if (snap.exists()) {
+      await deleteDoc(saveRef);
+      toast("Publicação retirada dos guardados.");
+    } else {
+      await setDoc(saveRef, {
+        postId: post.id,
+        createdAt: serverTimestamp()
+      });
+      toast("Publicação guardada!");
+    }
+    renderFeed();
+  } catch (error) {
+    console.error(error);
+    toast("Não foi possível guardar.");
   }
+}
 
-  $("postText")?.focus();
-});
-
-on("sideAuthBtn", "click", () => {
-  closeMenu();
-
-  if (currentUser) {
-    signOut(auth).catch(console.error);
-  } else {
+function openComments(post) {
+  if (!currentUser) {
     openAuth();
+    return;
   }
+
+  activeCommentPost = post;
+  $("commentsDialog").showModal();
+  listenComments(post.id);
+}
+
+function listenComments(postId) {
+  if (stopComments) stopComments();
+
+  $("commentsList").innerHTML = '<p class="loading">A carregar comentários...</p>';
+
+  const commentsQuery = query(
+    collection(db, "posts", postId, "comments"),
+    orderBy("createdAt", "asc")
+  );
+
+  stopComments = onSnapshot(commentsQuery, snapshot => {
+    const list = $("commentsList");
+
+    if (snapshot.empty) {
+      list.innerHTML = '<p class="empty">Ainda não existem comentários.</p>';
+      return;
+    }
+
+    list.innerHTML = snapshot.docs.map(item => {
+      const comment = item.data();
+      return `
+        <div class="comment">
+          <strong>${safeText(comment.author || "Utilizador")}</strong>
+          <p>${safeText(comment.text || "")}</p>
+          <small>${formatDate(comment.createdAt)}</small>
+        </div>
+      `;
+    }).join("");
+  }, error => {
+    console.error(error);
+    $("commentsList").innerHTML = '<p class="empty">Erro ao carregar comentários.</p>';
+  });
+}
+
+async function sendComment(event) {
+  event.preventDefault();
+
+  if (!currentUser || !activeCommentPost) return;
+
+  const text = $("commentInput").value.trim();
+  if (!text) return;
+
+  try {
+    await addDoc(
+      collection(db, "posts", activeCommentPost.id, "comments"),
+      {
+        uid: currentUser.uid,
+        author: currentUser.displayName || currentUser.email,
+        text,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    $("commentInput").value = "";
+    toast("Comentário enviado!");
+  } catch (error) {
+    console.error(error);
+    toast("Erro ao enviar comentário.");
+  }
+}
+
+async function submitAuth(event) {
+  event.preventDefault();
+
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+  const name = $("authName").value.trim();
+
+  $("authMessage").textContent = "";
+
+  try {
+    if (authMode === "register") {
+      const result = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(result.user, { displayName: name });
+      toast("Conta criada com sucesso!");
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast("Sessão iniciada!");
+    }
+
+    $("authDialog").close();
+    $("authForm").reset();
+  } catch (error) {
+    console.error(error);
+    $("authMessage").textContent = traduzErro(error.code);
+  }
+}
+
+function traduzErro(code) {
+  const messages = {
+    "auth/email-already-in-use": "Este email já está registado.",
+    "auth/invalid-email": "O email não é válido.",
+    "auth/weak-password": "A palavra-passe deve ter pelo menos 6 caracteres.",
+    "auth/invalid-credential": "Email ou palavra-passe incorretos.",
+    "auth/network-request-failed": "Verifica a tua ligação à internet."
+  };
+  return messages[code] || "Ocorreu um erro. Tenta novamente.";
+}
+
+/* MENU */
+on("menuToggle", "click", openMenu);
+on("menuClose", "click", closeMenu);
+on("menuBackdrop", "click", closeMenu);
+on("homeLink", "click", event => {
+  event.preventDefault();
+  setView("feed");
 });
 
-on("bannerAuthBtn", "click", openAuth);
-
-on("loginTab", "click", () => {
-  setAuthMode("login");
+document.querySelectorAll(".nav-item").forEach(button => {
+  button.addEventListener("click", () => setView(button.dataset.view));
 });
 
-on("registerTab", "click", () => {
-  setAuthMode("register");
-});
-
-on("authForm", "submit", authSubmit);
-
+/* AUTENTICAÇÃO */
+on("menuLogin", "click", openAuth);
+on("bannerLogin", "click", openAuth);
+on("headerAvatar", "click", () => currentUser ? setView("profile") : openAuth());
+on("authSwitch", "click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+on("authForm", "submit", submitAuth);
 on("logoutBtn", "click", async () => {
   try {
     await signOut(auth);
-    $("authDialog")?.close();
+    closeMenu();
+    setView("feed");
     toast("Sessão terminada.");
   } catch (error) {
-    console.error(error);
-    toast("Não foi possível terminar a sessão.");
+    toast("Não foi possível sair.");
   }
 });
 
-on("publishBtn", "click", publish);
-
+/* PUBLICAÇÕES E COMENTÁRIOS */
+on("publishBtn", "click", publishPost);
 on("commentForm", "submit", sendComment);
-
 on("searchInput", "input", renderFeed);
 
-document.querySelectorAll("[data-view]").forEach(button => {
+document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => {
-    setView(button.dataset.view);
+    const dialog = $(button.dataset.close);
+    if (dialog?.open) dialog.close();
   });
 });
 
-on("feed", "click", event => {
-  const button = event.target.closest("[data-action]");
-
-  if (!button) return;
-
-  const { action, id } = button.dataset;
-
-  if (action === "like" || action === "save") {
-    mutatePost(id, action);
+$("commentsDialog").addEventListener("close", () => {
+  if (stopComments) {
+    stopComments();
+    stopComments = null;
   }
-
-  if (action === "comments") {
-    openComments(id);
-  }
+  activeCommentPost = null;
 });
 
-on("headerAvatar", "click", () => {
-  if (currentUser) {
-    setView("profile");
-  } else {
-    openAuth();
-  }
+/* ESTADO DA CONTA */
+onAuthStateChanged(auth, user => {
+  updateUserInterface(user);
+  listenPosts();
 });
 
-/* =========================
-   FIREBASE
-========================= */
-
-if (!configReady) {
-  if ($("feed")) {
-    $("feed").innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">⚙</div>
-        <h3>Configura o Firebase</h3>
-        <p>Verifica os dados do ficheiro firebase-config.js.</p>
-      </div>
-    `;
-  }
-
-  if ($("authBanner")) {
-    $("authBanner").hidden = false;
-  }
-
-  console.error("Configuração Firebase incompleta.");
-
-} else {
-  try {
-    app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    db = getFirestore(app);
-
-    onAuthStateChanged(auth, user => {
-      currentUser = user;
-
-      updateUserUI(user);
-      listenPosts();
-
-      if (user && $("authDialog")?.open) {
-        $("authDialog").close();
-      }
-    });
-
-  } catch (error) {
-    console.error("Erro a
+/* INÍCIO */
+setAuthMode("login");
+setView("feed");
