@@ -10,9 +10,7 @@
   --white: #ffffff;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -21,13 +19,8 @@ body {
   font-family: 'DM Sans', sans-serif;
 }
 
-button, input, textarea, select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
 
 h1, h2, h3, h4, .view-title, .menu-heading {
   color: #0000ff;
@@ -62,9 +55,7 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   text-decoration: none;
 }
 
-.brand span {
-  color: #ff7b35;
-}
+.brand span { color: #ff7b35; }
 
 .search {
   flex: 1;
@@ -78,9 +69,7 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   outline: none;
 }
 
-.search:focus {
-  border-color: var(--blue);
-}
+.search:focus { border-color: var(--blue); }
 
 .avatar {
   width: 40px;
@@ -100,9 +89,7 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   padding: 28px 18px 70px;
 }
 
-.welcome-row {
-  margin-bottom: 20px;
-}
+.welcome-row { margin-bottom: 20px; }
 
 .welcome-row h1 {
   margin: 0 0 5px;
@@ -130,13 +117,8 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   flex-wrap: wrap;
 }
 
-.auth-banner p {
-  margin: 0;
-}
-
-.composer h2 {
-  margin-top: 0;
-}
+.auth-banner p { margin: 0; }
+.composer h2 { margin-top: 0; }
 
 textarea, input, select {
   width: 100%;
@@ -195,9 +177,7 @@ textarea:focus, input:focus, select:focus {
   place-items: center;
 }
 
-.post-author {
-  flex: 1;
-}
+.post-author { flex: 1; }
 
 .post-author strong {
   display: block;
@@ -252,6 +232,8 @@ textarea:focus, input:focus, select:focus {
   text-align: center;
   color: var(--muted);
 }
+
+/* MENU LATERAL */
 
 .menu-backdrop:not([hidden]) {
   display: block;
@@ -342,6 +324,8 @@ textarea:focus, input:focus, select:focus {
   padding-top: 25px;
 }
 
+/* JANELAS */
+
 .modal {
   width: min(440px, calc(100% - 28px));
   max-height: 85vh;
@@ -355,9 +339,7 @@ textarea:focus, input:focus, select:focus {
   background: rgba(10,15,30,.55);
 }
 
-.modal h2 {
-  margin-top: 0;
-}
+.modal h2 { margin-top: 0; }
 
 .modal-close {
   float: right;
@@ -385,9 +367,7 @@ textarea:focus, input:focus, select:focus {
   overflow-wrap: anywhere;
 }
 
-.comment strong {
-  color: var(--blue);
-}
+.comment strong { color: var(--blue); }
 
 #commentForm {
   display: flex;
@@ -399,6 +379,77 @@ textarea:focus, input:focus, select:focus {
   margin: 0;
   min-width: 0;
 }
+
+/* LOGIN EM ECRÃ COMPLETO */
+
+#authDialog {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #f5f7fb;
+  overflow-y: auto;
+}
+
+#authDialog::backdrop {
+  background: #f5f7fb;
+}
+
+#authDialog form {
+  min-height: 100%;
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+  padding: 35px 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#authDialog h2 {
+  font-size: 32px;
+  text-align: center;
+  margin-bottom: 12px;
+  color: #0000ff;
+}
+
+#authDialog::before {
+  content: "FA";
+  display: block;
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 65px;
+  font-weight: 800;
+  color: #0000ff;
+  pointer-events: none;
+}
+
+#authDialog input {
+  padding: 16px;
+  border-radius: 13px;
+  margin-bottom: 15px;
+}
+
+#authDialog .primary-btn {
+  padding: 16px;
+  font-size: 16px;
+}
+
+#authDialog .modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+#authMessage { text-align: center; }
+
+/* NOTIFICAÇÃO */
 
 .toast {
   position: fixed;
@@ -415,14 +466,14 @@ textarea:focus, input:focus, select:focus {
   transition: opacity .2s;
 }
 
-.toast.show {
-  opacity: 1;
-}
+.toast.show { opacity: 1; }
 
 @keyframes menuOpen {
   from { opacity: 0; transform: translateX(-15px); }
   to { opacity: 1; transform: translateX(0); }
 }
+
+/* TELEMÓVEIS */
 
 @media(max-width:600px) {
   .topbar {
@@ -430,21 +481,14 @@ textarea:focus, input:focus, select:focus {
     gap: 9px;
   }
 
-  .brand {
-    font-size: 23px;
-  }
-
-  .search {
-    padding: 10px;
-  }
+  .brand { font-size: 23px; }
+  .search { padding: 10px; }
 
   .main-content {
     padding: 20px 13px 60px;
   }
 
-  .welcome-row h1 {
-    font-size: 24px;
-  }
+  .welcome-row h1 { font-size: 24px; }
 
   .auth-banner {
     align-items: stretch;
