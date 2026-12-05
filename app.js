@@ -54,15 +54,21 @@ const titles = {
 function toast(message) {
   const el = $("toast");
   if (!el) return;
+
   el.textContent = message;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2800);
+
+  setTimeout(() => {
+    el.classList.remove("show");
+  }, 2800);
 }
 
 function on(id, event, callback) {
   const el = $(id);
   if (el) el.addEventListener(event, callback);
 }
+
+/* MENU */
 
 function openMenu() {
   $("mainMenu").hidden = false;
@@ -75,6 +81,8 @@ function closeMenu() {
   $("menuBackdrop").hidden = true;
   $("menuToggle").setAttribute("aria-expanded", "false");
 }
+
+/* AUTENTICAÇÃO */
 
 function openAuth() {
   const dialog = $("authDialog");
@@ -89,6 +97,7 @@ function openAuth() {
 
 function setAuthMode(mode) {
   authMode = mode;
+
   const registering = mode === "register";
 
   $("authTitle").textContent = registering
@@ -107,24 +116,12 @@ function setAuthMode(mode) {
     : "Criar uma conta";
 
   const forgotButton = $("forgotPassword");
+
   if (forgotButton) {
     forgotButton.hidden = registering;
   }
-}
 
-function setView(view) {
-  currentView = view;
-  const info = titles[view] || titles.feed;
-
-  $("viewTitle").textContent = info[0];
-  $("viewSubtitle").textContent = info[1];
-
-  document.querySelectorAll(".nav-item").forEach(button => {
-    button.classList.toggle("active", button.dataset.view === view);
-  });
-
-  closeMenu();
-  renderFeed();
+  $("authMessage").textContent = "";
 }
 
 function updateUserInterface(user) {
@@ -145,6 +142,29 @@ function updateUserInterface(user) {
     user?.displayName?.[0]?.toUpperCase() || "FA";
 }
 
+/* NAVEGAÇÃO */
+
+function setView(view) {
+  currentView = view;
+
+  const info = titles[view] || titles.feed;
+
+  $("viewTitle").textContent = info[0];
+  $("viewSubtitle").textContent = info[1];
+
+  document.querySelectorAll(".nav-item").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.view === view
+    );
+  });
+
+  closeMenu();
+  renderFeed();
+}
+
+/* PUBLICAÇÕES */
+
 function listenPosts() {
   if (stopPosts) stopPosts();
 
@@ -153,19 +173,23 @@ function listenPosts() {
     orderBy("createdAt", "desc")
   );
 
-  stopPosts = onSnapshot(postsQuery, snapshot => {
-    allPosts = snapshot.docs.map(item => ({
-      id: item.id,
-      ...item.data()
-    }));
+  stopPosts = onSnapshot(
+    postsQuery,
+    snapshot => {
+      allPosts = snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+      }));
 
-    renderFeed();
+      renderFeed();
+    },
+    error => {
+      console.error("ERRO AO CARREGAR PUBLICAÇÕES:", error);
 
-  }, error => {
-    console.error(error);
-    $("feed").innerHTML =
-      '<p class="empty">Não foi possível carregar as publicações. Verifica as regras do Firestore.</p>';
-  });
+      $("feed").innerHTML =
+        '<p class="empty">Não foi possível carregar as publicações. Verifica as regras do Firestore.</p>';
+    }
+  );
 }
 
 function safeText(value = "") {
@@ -181,7 +205,11 @@ function safeText(value = "") {
 function validHttpUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:";
+
+    return (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    );
   } catch {
     return false;
   }
@@ -189,6 +217,7 @@ function validHttpUrl(value) {
 
 function formatDate(timestamp) {
   if (!timestamp?.toDate) return "Agora";
+
   return timestamp.toDate().toLocaleString("pt-PT");
 }
 
@@ -204,6 +233,7 @@ async function getSaved(postId) {
   );
 
   const snap = await getDoc(ref);
+
   return snap.exists();
 }
 
@@ -219,14 +249,17 @@ async function getLiked(postId) {
   );
 
   const snap = await getDoc(ref);
+
   return snap.exists();
 }
 
 async function renderFeed() {
   const feed = $("feed");
+
   if (!feed) return;
 
   let posts = [...allPosts];
+
   const search = $("searchInput").value.trim().toLowerCase();
 
   if (currentView === "music") {
@@ -248,12 +281,23 @@ async function renderFeed() {
       return;
     }
 
-    const savedSnapshot = await getDocs(
-      collection(db, "users", currentUser.uid, "saved")
-    );
+    try {
+      const savedSnapshot = await getDocs(
+        collection(db, "users", currentUser.uid, "saved")
+      );
 
-    const savedIds = savedSnapshot.docs.map(item => item.id);
-    posts = posts.filter(post => savedIds.includes(post.id));
+      const savedIds = savedSnapshot.docs.map(item => item.id);
+
+      posts = posts.filter(post => savedIds.includes(post.id));
+
+    } catch (error) {
+      console.error("ERRO AO CARREGAR GUARDADOS:", error);
+
+      feed.innerHTML =
+        '<p class="empty">Não foi possível carregar os guardados.</p>';
+
+      return;
+    }
 
   } else {
     posts = posts.filter(post => post.type === "text");
@@ -270,61 +314,71 @@ async function renderFeed() {
   if (!posts.length) {
     feed.innerHTML =
       '<p class="empty">Ainda não existem publicações nesta secção.</p>';
+
     return;
   }
 
   feed.innerHTML = "";
 
   for (const post of posts) {
-    const liked = await getLiked(post.id);
-    const saved = await getSaved(post.id);
+    try {
+      const liked = await getLiked(post.id);
+      const saved = await getSaved(post.id);
 
-    const article = document.createElement("article");
-    article.className = "post";
+      const article = document.createElement("article");
 
-    const media = post.mediaUrl && validHttpUrl(post.mediaUrl)
-      ? post.type === "image"
-        ? `<img class="post-media" src="${safeText(post.mediaUrl)}" alt="Imagem publicada">`
-        : post.type === "video"
-          ? `<a href="${safeText(post.mediaUrl)}" target="_blank" rel="noopener">▶ Abrir vídeo</a>`
-          : post.type === "music"
-            ? `<a href="${safeText(post.mediaUrl)}" target="_blank" rel="noopener">🎵 Ouvir música</a>`
-            : ""
-      : "";
+      article.className = "post";
 
-    article.innerHTML = `
-      <div class="post-header">
-        <div class="avatar">${safeText((post.author || "FA")[0].toUpperCase())}</div>
+      const media =
+        post.mediaUrl && validHttpUrl(post.mediaUrl)
+          ? post.type === "image"
+            ? `<img class="post-media" src="${safeText(post.mediaUrl)}" alt="Imagem publicada">`
+            : post.type === "video"
+              ? `<a href="${safeText(post.mediaUrl)}" target="_blank" rel="noopener">▶ Abrir vídeo</a>`
+              : post.type === "music"
+                ? `<a href="${safeText(post.mediaUrl)}" target="_blank" rel="noopener">🎵 Ouvir música</a>`
+                : ""
+          : "";
 
-        <div class="post-author">
-          <strong>${safeText(post.author || "Utilizador FACEANGOLA")}</strong>
-          <small>${safeText(post.type || "text")} · ${formatDate(post.createdAt)}</small>
+      article.innerHTML = `
+        <div class="post-header">
+          <div class="avatar">${safeText((post.author || "FA")[0].toUpperCase())}</div>
+
+          <div class="post-author">
+            <strong>${safeText(post.author || "Utilizador FACEANGOLA")}</strong>
+            <small>${safeText(post.type || "text")} · ${formatDate(post.createdAt)}</small>
+          </div>
         </div>
-      </div>
 
-      <div class="post-text">${safeText(post.text || "")}</div>
+        <div class="post-text">${safeText(post.text || "")}</div>
 
-      ${media}
+        ${media}
 
-      <div class="post-actions">
-        <button class="action-btn ${liked ? "active" : ""}" data-action="like">♥ Gostar</button>
-        <button class="action-btn" data-action="comment">💬 Comentar</button>
-        <button class="action-btn ${saved ? "active" : ""}" data-action="save">🔖 Guardar</button>
-      </div>
-    `;
+        <div class="post-actions">
+          <button class="action-btn ${liked ? "active" : ""}" data-action="like">♥ Gostar</button>
+          <button class="action-btn" data-action="comment">💬 Comentar</button>
+          <button class="action-btn ${saved ? "active" : ""}" data-action="save">🔖 Guardar</button>
+        </div>
+      `;
 
-    article.querySelector('[data-action="like"]')
-      .addEventListener("click", () => toggleLike(post));
+      article.querySelector('[data-action="like"]')
+        .addEventListener("click", () => toggleLike(post));
 
-    article.querySelector('[data-action="comment"]')
-      .addEventListener("click", () => openComments(post));
+      article.querySelector('[data-action="comment"]')
+        .addEventListener("click", () => openComments(post));
 
-    article.querySelector('[data-action="save"]')
-      .addEventListener("click", () => toggleSave(post));
+      article.querySelector('[data-action="save"]')
+        .addEventListener("click", () => toggleSave(post));
 
-    feed.appendChild(article);
+      feed.appendChild(article);
+
+    } catch (error) {
+      console.error("ERRO AO MOSTRAR PUBLICAÇÃO:", error);
+    }
   }
 }
+
+/* CRIAR PUBLICAÇÃO */
 
 async function publishPost() {
   if (!currentUser) {
@@ -365,13 +419,16 @@ async function publishPost() {
     toast("Publicação criada na FACEANGOLA!");
 
   } catch (error) {
-    console.error(error);
+    console.error("ERRO AO PUBLICAR:", error);
+
     toast("Erro ao publicar: " + error.message);
 
   } finally {
     $("publishBtn").disabled = false;
   }
 }
+
+/* GOSTOS */
 
 async function toggleLike(post) {
   if (!currentUser) {
@@ -402,10 +459,13 @@ async function toggleLike(post) {
     renderFeed();
 
   } catch (error) {
-    console.error(error);
+    console.error("ERRO NO GOSTO:", error);
+
     toast("Não foi possível atualizar o gosto.");
   }
 }
+
+/* GUARDAR PUBLICAÇÕES */
 
 async function toggleSave(post) {
   if (!currentUser) {
@@ -426,22 +486,28 @@ async function toggleSave(post) {
 
     if (snap.exists()) {
       await deleteDoc(saveRef);
+
       toast("Publicação retirada dos guardados.");
+
     } else {
       await setDoc(saveRef, {
         postId: post.id,
         createdAt: serverTimestamp()
       });
+
       toast("Publicação guardada!");
     }
 
     renderFeed();
 
   } catch (error) {
-    console.error(error);
+    console.error("ERRO AO GUARDAR:", error);
+
     toast("Não foi possível guardar.");
   }
 }
+
+/* COMENTÁRIOS */
 
 function openComments(post) {
   if (!currentUser) {
@@ -450,7 +516,9 @@ function openComments(post) {
   }
 
   activeCommentPost = post;
+
   $("commentsDialog").showModal();
+
   listenComments(post.id);
 }
 
@@ -465,32 +533,38 @@ function listenComments(postId) {
     orderBy("createdAt", "asc")
   );
 
-  stopComments = onSnapshot(commentsQuery, snapshot => {
-    const list = $("commentsList");
+  stopComments = onSnapshot(
+    commentsQuery,
+    snapshot => {
+      const list = $("commentsList");
 
-    if (snapshot.empty) {
-      list.innerHTML =
-        '<p class="empty">Ainda não existem comentários.</p>';
-      return;
+      if (snapshot.empty) {
+        list.innerHTML =
+          '<p class="empty">Ainda não existem comentários.</p>';
+
+        return;
+      }
+
+      list.innerHTML = snapshot.docs.map(item => {
+        const comment = item.data();
+
+        return `
+          <div class="comment">
+            <strong>${safeText(comment.author || "Utilizador")}</strong>
+            <p>${safeText(comment.text || "")}</p>
+            <small>${formatDate(comment.createdAt)}</small>
+          </div>
+        `;
+      }).join("");
+
+    },
+    error => {
+      console.error("ERRO NOS COMENTÁRIOS:", error);
+
+      $("commentsList").innerHTML =
+        '<p class="empty">Erro ao carregar comentários.</p>';
     }
-
-    list.innerHTML = snapshot.docs.map(item => {
-      const comment = item.data();
-
-      return `
-        <div class="comment">
-          <strong>${safeText(comment.author || "Utilizador")}</strong>
-          <p>${safeText(comment.text || "")}</p>
-          <small>${formatDate(comment.createdAt)}</small>
-        </div>
-      `;
-    }).join("");
-
-  }, error => {
-    console.error(error);
-    $("commentsList").innerHTML =
-      '<p class="empty">Erro ao carregar comentários.</p>';
-  });
+  );
 }
 
 async function sendComment(event) {
@@ -499,6 +573,7 @@ async function sendComment(event) {
   if (!currentUser || !activeCommentPost) return;
 
   const text = $("commentInput").value.trim();
+
   if (!text) return;
 
   try {
@@ -513,13 +588,17 @@ async function sendComment(event) {
     );
 
     $("commentInput").value = "";
+
     toast("Comentário enviado!");
 
   } catch (error) {
-    console.error(error);
+    console.error("ERRO AO ENVIAR COMENTÁRIO:", error);
+
     toast("Erro ao enviar comentário.");
   }
 }
+
+/* ENTRAR E CRIAR CONTA */
 
 async function submitAuth(event) {
   event.preventDefault();
@@ -529,6 +608,23 @@ async function submitAuth(event) {
   const name = $("authName").value.trim();
 
   $("authMessage").textContent = "";
+
+  if (!email || !password) {
+    $("authMessage").textContent =
+      "Preenche o email e a palavra-passe.";
+
+    return;
+  }
+
+  if (authMode === "register" && !name) {
+    $("authMessage").textContent =
+      "Escreve o teu nome.";
+
+    return;
+  }
+
+  $("authSubmit").disabled = true;
+  $("authSubmit").textContent = "A processar...";
 
   try {
     if (authMode === "register") {
@@ -545,7 +641,12 @@ async function submitAuth(event) {
       toast("Conta criada na FACEANGOLA!");
 
     } else {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
       toast("Sessão iniciada na FACEANGOLA!");
     }
 
@@ -553,12 +654,24 @@ async function submitAuth(event) {
     $("authForm").reset();
 
   } catch (error) {
-    console.error(error);
-    $("authMessage").textContent = traduzErro(error.code);
+    console.error("ERRO FIREBASE NA AUTENTICAÇÃO:", error);
+
+    $("authMessage").textContent =
+      "Erro: " +
+      (error.code || "desconhecido") +
+      " — " +
+      (error.message || "Sem detalhes");
+
+  } finally {
+    $("authSubmit").disabled = false;
+
+    $("authSubmit").textContent =
+      authMode === "register" ? "Criar conta" : "Entrar";
   }
 }
 
 /* RECUPERAR PALAVRA-PASSE */
+
 async function recuperarPassword() {
   const email = $("authEmail").value.trim();
 
@@ -567,6 +680,7 @@ async function recuperarPassword() {
       "Escreve primeiro o teu email.";
 
     $("authEmail").focus();
+
     return;
   }
 
@@ -577,10 +691,17 @@ async function recuperarPassword() {
       "Se a conta estiver registada, receberás um email com o link de recuperação. Verifica também o spam.";
 
   } catch (error) {
-    console.error(error);
-    $("authMessage").textContent = traduzErro(error.code);
+    console.error("ERRO NA RECUPERAÇÃO:", error);
+
+    $("authMessage").textContent =
+      "Erro: " +
+      (error.code || "desconhecido") +
+      " — " +
+      (error.message || "Sem detalhes");
   }
 }
+
+/* MENSAGENS DE ERRO */
 
 function traduzErro(code) {
   const messages = {
@@ -596,23 +717,43 @@ function traduzErro(code) {
     "auth/invalid-credential":
       "Email ou palavra-passe incorretos.",
 
+    "auth/user-not-found":
+      "Não existe uma conta com este email.",
+
+    "auth/wrong-password":
+      "A palavra-passe está incorreta.",
+
     "auth/network-request-failed":
       "Verifica a tua ligação à internet.",
 
     "auth/too-many-requests":
-      "Muitas tentativas. Tenta novamente mais tarde."
+      "Muitas tentativas. Tenta novamente mais tarde.",
+
+    "auth/operation-not-allowed":
+      "O método de entrada por email e palavra-passe não está autorizado.",
+
+    "auth/invalid-api-key":
+      "A chave API do Firebase não é válida.",
+
+    "auth/app-not-authorized":
+      "Este domínio não está autorizado no Firebase.",
+
+    "auth/configuration-not-found":
+      "A configuração de autenticação não foi encontrada."
   };
 
-  return messages[code] || "Ocorreu um erro. Tenta novamente.";
+  return messages[code] || "Ocorreu um erro: " + code;
 }
 
-/* MENU */
+/* LIGAÇÕES DO MENU */
+
 on("menuToggle", "click", openMenu);
 on("menuClose", "click", closeMenu);
 on("menuBackdrop", "click", closeMenu);
 
 on("homeLink", "click", event => {
   event.preventDefault();
+
   setView("feed");
 });
 
@@ -622,7 +763,8 @@ document.querySelectorAll(".nav-item").forEach(button => {
   });
 });
 
-/* AUTENTICAÇÃO */
+/* LIGAÇÕES DA AUTENTICAÇÃO */
+
 on("menuLogin", "click", openAuth);
 on("bannerLogin", "click", openAuth);
 
@@ -631,27 +773,33 @@ on("headerAvatar", "click", () => {
 });
 
 on("authSwitch", "click", () => {
-  setAuthMode(authMode === "login" ? "register" : "login");
+  setAuthMode(
+    authMode === "login" ? "register" : "login"
+  );
 });
 
 on("authForm", "submit", submitAuth);
 
-/* BOTÃO DE RECUPERAÇÃO */
 on("forgotPassword", "click", recuperarPassword);
 
 on("logoutBtn", "click", async () => {
   try {
     await signOut(auth);
+
     closeMenu();
     setView("feed");
+
     toast("Sessão terminada.");
 
   } catch (error) {
+    console.error("ERRO AO SAIR:", error);
+
     toast("Não foi possível sair.");
   }
 });
 
 /* PUBLICAÇÕES E COMENTÁRIOS */
+
 on("publishBtn", "click", publishPost);
 on("commentForm", "submit", sendComment);
 on("searchInput", "input", renderFeed);
@@ -660,7 +808,9 @@ document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => {
     const dialog = $(button.dataset.close);
 
-    if (dialog?.open) dialog.close();
+    if (dialog?.open) {
+      dialog.close();
+    }
   });
 });
 
@@ -677,22 +827,34 @@ if (commentsDialog) {
   });
 }
 
-/* INÍCIO */
+/* INÍCIO DA FACEANGOLA */
+
 setAuthMode("login");
 setView("feed");
 
-onAuthStateChanged(auth, user => {
-  updateUserInterface(user);
+onAuthStateChanged(
+  auth,
+  user => {
+    updateUserInterface(user);
 
-  $("mainContent").hidden = false;
+    $("mainContent").hidden = false;
 
-  listenPosts();
+    listenPosts();
 
-  if (!user) {
-    openAuth();
-  } else {
-    const dialog = $("authDialog");
+    if (!user) {
+      openAuth();
 
-    if (dialog.open) dialog.close();
+    } else {
+      const dialog = $("authDialog");
+
+      if (dialog.open) {
+        dialog.close();
+      }
+    }
+  },
+  error => {
+    console.error("ERRO AO VERIFICAR SESSÃO:", error);
+
+    toast("Erro na autenticação: " + error.code);
   }
-});
+);
