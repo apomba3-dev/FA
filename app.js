@@ -73,11 +73,20 @@ function closeMenu() {
   $("menuBackdrop").hidden = true;
   $("menuToggle").setAttribute("aria-expanded", "false");
 }
-
 function openAuth() {
+  const dialog = $("authDialog");
+
   $("authMessage").textContent = "";
-  $("authDialog").showModal();
+  setAuthMode("login");
+
+  if (!dialog.open) {
+    dialog.showModal();
+  }
 }
+
+
+
+
 
 function setAuthMode(mode) {
   authMode = mode;
