@@ -1,18 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0000ff">
+  <meta name="theme-color" content="#101827">
 
   <!-- IDENTIDADE OFICIAL -->
   <title>FACEANGOLA (FA) – REDE SOCIAL ANGOLANA</title>
 
   <meta name="description" content="FACEANGOLA é uma rede social angolana onde podes partilhar publicações, descobrir música, vídeos e imagens e conectar-te com pessoas.">
-
   <meta name="keywords" content="FACEANGOLA, FA, rede social angolana, música, vídeos, imagens, publicações">
-
   <meta name="author" content="FACEANGOLA">
   <meta name="robots" content="index, follow">
 
@@ -24,29 +21,32 @@
   <meta property="og:site_name" content="FACEANGOLA">
 
   <link rel="canonical" href="https://apomba3-dev.github.io/FA/">
+  <link rel="icon" type="image/svg+xml" href="assets/fa-icon.svg">
+  <link rel="apple-touch-icon" href="assets/fa-icon.svg">
+  <link rel="manifest" href="manifest.json">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 
 <body>
 
 <header class="topbar">
-  <button id="menuToggle" class="icon-btn" type="button">☰</button>
+  <button id="menuToggle" class="icon-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainMenu">☰</button>
 
   <a href="#" id="homeLink" class="brand">FACEANGOLA<span>.</span></a>
 
-  <input id="searchInput" class="search" type="search" placeholder="Pesquisar...">
+  <input id="searchInput" class="search" type="search" placeholder="Pesquisar..." aria-label="Pesquisar publicações">
 
-  <button id="headerAvatar" class="avatar">FA</button>
+  <button id="headerAvatar" class="avatar" type="button" aria-label="Perfil ou entrar">FA</button>
 </header>
 
 <div id="menuBackdrop" class="menu-backdrop" hidden></div>
 
-<aside id="mainMenu" class="menu-drawer" hidden>
+<aside id="mainMenu" class="menu-drawer" hidden aria-label="Menu principal">
 
   <div class="menu-heading">
     <strong>Menu FACEANGOLA</strong>
-    <button id="menuClose" type="button">×</button>
+    <button id="menuClose" type="button" aria-label="Fechar menu">×</button>
   </div>
 
   <div class="profile-mini">
@@ -58,17 +58,17 @@
   </div>
 
   <nav>
-    <button class="nav-item active" data-view="feed">🏠 Início</button>
-    <button class="nav-item" data-view="music">🎵 Música</button>
-    <button class="nav-item" data-view="videos">🎬 Vídeos</button>
-    <button class="nav-item" data-view="images">🖼️ Imagens</button>
-    <button class="nav-item" data-view="saved">🔖 Guardados</button>
-    <button class="nav-item" data-view="profile">👤 Meu perfil</button>
+    <button class="nav-item active" type="button" data-view="feed">🏠 Início</button>
+    <button class="nav-item" type="button" data-view="music">🎵 Música</button>
+    <button class="nav-item" type="button" data-view="videos">🎬 Vídeos</button>
+    <button class="nav-item" type="button" data-view="images">🖼️ Imagens</button>
+    <button class="nav-item" type="button" data-view="saved">🔖 Guardados</button>
+    <button class="nav-item" type="button" data-view="profile">👤 Meu perfil</button>
   </nav>
 
   <div class="sidebar-bottom">
-    <button id="menuLogin" class="secondary-btn">Entrar / Criar conta</button>
-    <button id="logoutBtn" class="secondary-btn" hidden>Sair da conta</button>
+    <button id="menuLogin" class="secondary-btn" type="button">Entrar / Criar conta</button>
+    <button id="logoutBtn" class="secondary-btn" type="button" hidden>Sair da conta</button>
   </div>
 
 </aside>
@@ -84,7 +84,7 @@
 
   <section id="authBanner" class="auth-banner">
     <p>Entra na FACEANGOLA para publicar, gostar e comentar.</p>
-    <button id="bannerLogin" class="primary-btn">Entrar / Criar conta</button>
+    <button id="bannerLogin" class="primary-btn" type="button">Entrar / Criar conta</button>
   </section>
 
   <section id="composer" class="composer" hidden>
@@ -92,7 +92,7 @@
 
     <textarea id="postText" placeholder="O que queres partilhar?"></textarea>
 
-    <select id="postType">
+    <select id="postType" aria-label="Tipo de publicação">
       <option value="text">Publicação de texto</option>
       <option value="music">Música</option>
       <option value="video">Vídeo</option>
@@ -101,7 +101,7 @@
 
     <input id="mediaUrl" type="url" placeholder="Link da música, vídeo ou imagem (opcional)">
 
-    <button id="publishBtn" class="primary-btn">Publicar</button>
+    <button id="publishBtn" class="primary-btn" type="button">Publicar</button>
   </section>
 
   <section id="feed" class="feed">
@@ -143,14 +143,14 @@
 <dialog id="commentsDialog" class="modal">
   <div class="comments-box">
 
-    <button type="button" class="modal-close" data-close="commentsDialog">×</button>
+    <button type="button" class="modal-close" data-close="commentsDialog" aria-label="Fechar comentários">×</button>
 
     <h2>Comentários</h2>
 
     <div id="commentsList"></div>
 
     <form id="commentForm">
-      <input id="commentInput" placeholder="Escreve um comentário..." required>
+      <input id="commentInput" type="text" placeholder="Escreve um comentário..." required>
       <button class="primary-btn" type="submit">Enviar</button>
     </form>
 
@@ -159,7 +159,16 @@
 
 <div id="toast" class="toast"></div>
 
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(err => {
+        console.error("Erro ao registar Service Worker:", err);
+      });
+    });
+  }
+</script>
 
 </body>
 </html>
