@@ -25,7 +25,7 @@
   <link rel="apple-touch-icon" href="assets/fa-icon.svg">
   <link rel="manifest" href="manifest.json">
 
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 
 <body>
@@ -129,6 +129,8 @@
 <dialog id="authDialog" class="modal">
   <form id="authForm">
 
+    <button type="button" class="modal-close" data-close="authDialog" aria-label="Fechar janela">×</button>
+
     <h2 id="authTitle">Entrar na FACEANGOLA</h2>
 
     <input id="authName" type="text" placeholder="O teu nome" hidden>
@@ -174,7 +176,7 @@
 
 <div id="toast" class="toast"></div>
 
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=8"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
