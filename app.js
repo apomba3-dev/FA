@@ -232,7 +232,7 @@ function setAuthMode(mode) {
 function updateUserInterface(user) {
   currentUser = user;
 
-  $("authBanner").hidden = !!user;
+  $("authBanner").hidden = true;
   $("composer").hidden = !user;
   $("logoutBtn").hidden = !user;
   $("menuLogin").hidden = !!user;
