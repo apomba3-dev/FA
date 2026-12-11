@@ -1,24 +1,58 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
     match /posts/{postId} {
       allow read: if true;
+
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasAll(['uid','authorName','text','type','mediaUrl','fileName','allowDownload','likes','savedBy','comments','createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'author', 'text', 'type', 'mediaUrl', 'createdAt'])
+        && request.resource.data.author is string
+        && request.resource.data.author.size() > 0
+        && request.resource.data.author.size() <= 100
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 1500
-        && request.resource.data.type in ['text','music','video'];
-      allow update: if signedIn() && (
-        resource.data.uid == request.auth.uid ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes','savedBy','comments'])
-      );
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+        && request.resource.data.type in ['text', 'music', 'video', 'image']
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaUrl.size() <= 1000;
+
+      allow update: if isOwner(resource.data.uid)
+        && request.resource.data.uid == resource.data.uid;
+
+      allow delete: if isOwner(resource.data.uid);
+
+      match /likes/{userId} {
+        allow read: if true;
+        allow create, delete: if isOwner(userId);
+        allow update: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasAll(['uid', 'author', 'text', 'createdAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 600;
+        allow update, delete: if isOwner(resource.data.uid);
+      }
     }
+
     match /users/{userId} {
-      allow read: if signedIn() && request.auth.uid == userId;
-      allow create, update, delete: if signedIn() && request.auth.uid == userId;
+      allow read, write: if isOwner(userId);
+
+      match /saved/{postId} {
+        allow read, write: if isOwner(userId);
+      }
     }
   }
 }
