@@ -171,6 +171,11 @@ function uploadMediaFile(file, type) {
 /* MENU */
 
 function openMenu() {
+  const authDialog = $("authDialog");
+  if (authDialog?.open) {
+    authDialog.close();
+  }
+
   $("mainMenu").hidden = false;
   $("menuBackdrop").hidden = false;
   $("menuToggle").setAttribute("aria-expanded", "true");
@@ -185,8 +190,9 @@ function closeMenu() {
 /* AUTENTICAÇÃO */
 
 function openAuth() {
-  const dialog = $("authDialog");
+  closeMenu();
 
+  const dialog = $("authDialog");
   $("authMessage").textContent = "";
   setAuthMode("login");
 
@@ -801,6 +807,12 @@ on("menuToggle", "click", openMenu);
 on("menuClose", "click", closeMenu);
 on("menuBackdrop", "click", closeMenu);
 
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !$("mainMenu").hidden) {
+    closeMenu();
+  }
+});
+
 on("homeLink", "click", event => {
   event.preventDefault();
   setView("feed");
@@ -881,11 +893,9 @@ onAuthStateChanged(
     $("mainContent").hidden = false;
     listenPosts();
 
-    if (!user) {
-      openAuth();
-    } else {
+    if (user) {
       const dialog = $("authDialog");
-      if (dialog.open) {
+      if (dialog?.open) {
         dialog.close();
       }
     }
