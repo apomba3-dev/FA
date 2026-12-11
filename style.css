@@ -14,6 +14,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -142,13 +146,19 @@ textarea {
 }
 
 .menu-heading button {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border: none;
   border-radius: 8px;
   background: var(--bg);
+  color: var(--ink);
   font-size: 20px;
+  line-height: 1;
   cursor: pointer;
+}
+
+.menu-heading button:hover {
+  background: #e4e6eb;
 }
 
 .profile-mini {
@@ -331,3 +341,331 @@ textarea {
 .primary-btn {
   width: 100%;
   height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.auth-banner .primary-btn {
+  width: auto;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.primary-btn:hover:not(:disabled) {
+  background: var(--blue-dark);
+}
+
+.primary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.secondary-btn {
+  width: 100%;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.secondary-btn:hover {
+  background: #e4e6eb;
+}
+
+.text-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 6px;
+  cursor: pointer;
+}
+
+/* FEED E PUBLICAÇÕES */
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.loading,
+.empty {
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 0;
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.post-author {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-author strong {
+  display: block;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-author small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.delete-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+
+.delete-btn:hover {
+  background: #fdecec;
+  color: var(--danger);
+}
+
+.post-text {
+  margin-top: 10px;
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.post-media {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-top: 10px;
+  background: #000000;
+}
+
+video.post-media {
+  object-fit: contain;
+}
+
+.post-audio {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.media-link,
+.download-link {
+  display: inline-block;
+  margin-top: 8px;
+  margin-right: 8px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.media-link {
+  background: #e7f3ff;
+  color: var(--blue);
+}
+
+.download-link {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.book-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.book-box strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.post-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.action-btn {
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 6px;
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.action-btn.active {
+  color: var(--blue);
+  background: #e7f3ff;
+}
+
+/* MODAIS */
+
+dialog.modal {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+dialog.modal::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+dialog.modal h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+dialog.modal input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin-bottom: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f8f9fb;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.modal-close {
+  float: right;
+  border: none;
+  background: var(--bg);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+#commentsList {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comment {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.comment strong {
+  display: block;
+  font-size: 13px;
+}
+
+.comment p {
+  margin: 3px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.comment small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+#commentForm {
+  display: flex;
+  gap: 8px;
+}
+
+#commentForm input {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+#commentForm .primary-btn {
+  width: auto;
+  padding: 0 14px;
+}
+
+#authMessage {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--danger);
+  text-align: center;
+}
+
+/* TOAST */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 60;
+  transform: translate(-50%, 20px);
+  background: #111827;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  max-width: 90vw;
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
