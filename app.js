@@ -50,8 +50,8 @@ let stopPosts = null;
 let stopComments = null;
 
 const MAX_SIZES = {
-  image: 10 * 1024 * 1024, // 10 MB
-  book: 25 * 1024 * 1024,  // 25 MB
+  image: 10 * 1024 * 1024,  // 10 MB
+  book: 25 * 1024 * 1024,   // 25 MB
   music: 100 * 1024 * 1024, // 100 MB
   video: 100 * 1024 * 1024  // 100 MB
 };
@@ -64,10 +64,10 @@ const ACCEPT_BY_TYPE = {
 };
 
 const HINTS_BY_TYPE = {
-  music: "Formatos de áudio (ex.: MP3, WAV, OGG) até 100 MB.",
-  video: "Formatos de vídeo/filme (ex.: MP4, WEBM) até 100 MB.",
+  music: "Músicas/áudio (ex.: MP3, WAV, OGG) até 100 MB.",
+  video: "Vídeos/filmes (ex.: MP4, WEBM) até 100 MB.",
   image: "Fotos/imagens (ex.: JPG, PNG, WEBP) até 10 MB.",
-  book: "Livros em formato PDF até 25 MB."
+  book: "Livros em PDF até 25 MB."
 };
 
 const titles = {
@@ -343,13 +343,11 @@ function renderMediaHTML(post) {
       return `<a class="media-link" href="${url}" target="_blank" rel="noopener">🎵 Ouvir música externa</a>`;
     }
     return `
-      <div class="audio-wrapper">
-        <audio class="post-audio" controls preload="metadata">
-          <source src="${url}">
-          O teu navegador não suporta áudio.
-        </audio>
-        ${renderDownloadButton(post, url, "⬇ Baixar música")}
-      </div>
+      <audio class="post-audio" controls preload="metadata">
+        <source src="${url}">
+        O teu navegador não suporta áudio.
+      </audio>
+      ${renderDownloadButton(post, url, "⬇ Baixar música")}
     `;
   }
 
@@ -357,14 +355,9 @@ function renderMediaHTML(post) {
     const titleLabel = post.fileName ? safeText(post.fileName) : "Livro PDF";
     return `
       <div class="book-box">
-        <div class="book-info">
-          <span>📚</span>
-          <strong>${titleLabel}</strong>
-        </div>
-        <div class="book-actions">
-          <a class="media-link" href="${url}" target="_blank" rel="noopener">📖 Ler / Abrir PDF</a>
-          ${renderDownloadButton(post, url, "⬇ Baixar livro PDF")}
-        </div>
+        <strong>📚 ${titleLabel}</strong>
+        <a class="media-link" href="${url}" target="_blank" rel="noopener">📖 Ler / Abrir PDF</a>
+        ${renderDownloadButton(post, url, "⬇ Baixar livro PDF")}
       </div>
     `;
   }
