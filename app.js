@@ -25,11 +25,19 @@ import {
   getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
+import {
+  getStorage,
+  ref,
+  uploadBytesResumable,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
+
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 
 const $ = id => document.getElementById(id);
 
@@ -41,11 +49,33 @@ let authMode = "login";
 let stopPosts = null;
 let stopComments = null;
 
+const MAX_SIZES = {
+  image: 10 * 1024 * 1024, // 10 MB
+  book: 25 * 1024 * 1024,  // 25 MB
+  music: 100 * 1024 * 1024, // 100 MB
+  video: 100 * 1024 * 1024  // 100 MB
+};
+
+const ACCEPT_BY_TYPE = {
+  music: "audio/*",
+  video: "video/*",
+  image: "image/*",
+  book: "application/pdf,.pdf"
+};
+
+const HINTS_BY_TYPE = {
+  music: "Formatos de áudio (ex.: MP3, WAV, OGG) até 100 MB.",
+  video: "Formatos de vídeo/filme (ex.: MP4, WEBM) até 100 MB.",
+  image: "Fotos/imagens (ex.: JPG, PNG, WEBP) até 10 MB.",
+  book: "Livros em formato PDF até 25 MB."
+};
+
 const titles = {
   feed: ["Publicações", "O que está a acontecer na FACEANGOLA."],
-  music: ["Música", "Descobre e partilha música na FACEANGOLA."],
-  videos: ["Vídeos", "Vídeos partilhados na FACEANGOLA."],
-  images: ["Imagens", "Imagens e fotografias da comunidade."],
+  music: ["Música", "Descobre, ouve e baixa músicas na FACEANGOLA."],
+  videos: ["Vídeos / Filmes", "Vídeos e filmes partilhados na FACEANGOLA."],
+  images: ["Fotos", "Fotos e imagens da comunidade."],
+  books: ["Livros PDF", "Livros e documentos em PDF partilhados na FACEANGOLA."],
   saved: ["Guardados", "As tuas publicações guardadas."],
   profile: ["Meu perfil", "As tuas publicações na FACEANGOLA."]
 };
@@ -65,6 +95,77 @@ function toast(message) {
 function on(id, event, callback) {
   const el = $(id);
   if (el) el.addEventListener(event, callback);
+}
+
+/* COMPOSITOR E TIPO DE FICHEIRO */
+
+function syncComposerByType() {
+  const type = $("postType").value;
+  const hasMedia = type !== "text";
+
+  $("fileFieldWrapper").hidden = !hasMedia;
+  $("allowDownloadWrapper").hidden = !hasMedia;
+
+  if (hasMedia) {
+    $("mediaFile").accept = ACCEPT_BY_TYPE[type] || "*/*";
+    $("fileHint").textContent = HINTS_BY_TYPE[type] || "";
+  } else {
+    $("mediaFile").value = "";
+    $("fileHint").textContent = "";
+    $("uploadStatus").textContent = "";
+  }
+}
+
+function sanitizeFileName(name = "ficheiro") {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .slice(0, 120);
+}
+
+function uploadMediaFile(file, type) {
+  return new Promise((resolve, reject) => {
+    const maxSize = MAX_SIZES[type] || 100 * 1024 * 1024;
+    if (file.size > maxSize) {
+      const mb = Math.round(maxSize / (1024 * 1024));
+      reject(new Error(`O ficheiro excede o limite de ${mb} MB para este tipo.`));
+      return;
+    }
+
+    if (type === "book" && file.type && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      reject(new Error("Para livros, escolhe um ficheiro PDF (.pdf)."));
+      return;
+    }
+
+    const safeName = `${Date.now()}_${sanitizeFileName(file.name)}`;
+    const storageRef = ref(storage, `uploads/${currentUser.uid}/${safeName}`);
+    const task = uploadBytesResumable(storageRef, file, {
+      contentType: type === "book" && !file.type ? "application/pdf" : file.type
+    });
+
+    task.on(
+      "state_changed",
+      snapshot => {
+        const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+        $("uploadStatus").textContent = `A enviar ficheiro: ${pct}%`;
+      },
+      error => {
+        reject(error);
+      },
+      async () => {
+        try {
+          const downloadUrl = await getDownloadURL(task.snapshot.ref);
+          resolve({
+            downloadUrl,
+            fileName: file.name
+          });
+        } catch (err) {
+          reject(err);
+        }
+      }
+    );
+  });
 }
 
 /* MENU */
@@ -205,6 +306,12 @@ function formatDate(timestamp) {
   return timestamp.toDate().toLocaleString("pt-PT");
 }
 
+function renderDownloadButton(post, url, label = "⬇ Baixar ficheiro") {
+  if (post.allowDownload === false) return "";
+  const fileNameAttr = post.fileName ? ` download="${safeText(post.fileName)}"` : " download";
+  return `<a class="download-link" href="${url}"${fileNameAttr} target="_blank" rel="noopener">${safeText(label)}</a>`;
+}
+
 function renderMediaHTML(post) {
   if (!post.mediaUrl || !validHttpUrl(post.mediaUrl)) return "";
 
@@ -212,18 +319,22 @@ function renderMediaHTML(post) {
   const isExternalPlatform = /youtube\.com|youtu\.be|spotify\.com|soundcloud\.com/i.test(post.mediaUrl);
 
   if (post.type === "image") {
-    return `<img class="post-media" src="${url}" alt="Imagem publicada" loading="lazy">`;
+    return `
+      <img class="post-media" src="${url}" alt="Foto publicada" loading="lazy">
+      ${renderDownloadButton(post, url, "⬇ Baixar foto")}
+    `;
   }
 
   if (post.type === "video") {
     if (isExternalPlatform) {
-      return `<a class="media-link" href="${url}" target="_blank" rel="noopener">▶ Ver vídeo externo</a>`;
+      return `<a class="media-link" href="${url}" target="_blank" rel="noopener">▶ Abrir vídeo/filme externo</a>`;
     }
     return `
       <video class="post-media" controls preload="metadata">
         <source src="${url}">
-        O teu navegador não suporta vídeo. <a href="${url}" target="_blank" rel="noopener">Abrir vídeo</a>
+        O teu navegador não suporta vídeo.
       </video>
+      ${renderDownloadButton(post, url, "⬇ Baixar vídeo/filme")}
     `;
   }
 
@@ -237,7 +348,23 @@ function renderMediaHTML(post) {
           <source src="${url}">
           O teu navegador não suporta áudio.
         </audio>
-        ${post.allowDownload !== false ? `<a class="download-link" href="${url}" download target="_blank" rel="noopener">⬇ Descarregar faixa</a>` : ""}
+        ${renderDownloadButton(post, url, "⬇ Baixar música")}
+      </div>
+    `;
+  }
+
+  if (post.type === "book") {
+    const titleLabel = post.fileName ? safeText(post.fileName) : "Livro PDF";
+    return `
+      <div class="book-box">
+        <div class="book-info">
+          <span>📚</span>
+          <strong>${titleLabel}</strong>
+        </div>
+        <div class="book-actions">
+          <a class="media-link" href="${url}" target="_blank" rel="noopener">📖 Ler / Abrir PDF</a>
+          ${renderDownloadButton(post, url, "⬇ Baixar livro PDF")}
+        </div>
       </div>
     `;
   }
@@ -277,6 +404,8 @@ async function renderFeed() {
     posts = posts.filter(post => post.type === "video");
   } else if (currentView === "images") {
     posts = posts.filter(post => post.type === "image");
+  } else if (currentView === "books") {
+    posts = posts.filter(post => post.type === "book");
   } else if (currentView === "profile") {
     posts = posts.filter(post => post.uid === currentUser?.uid);
   } else if (currentView === "saved") {
@@ -288,9 +417,10 @@ async function renderFeed() {
   }
 
   if (search) {
-    posts = posts.filter(post =>
-      `${post.text || ""} ${post.author || ""}`.toLowerCase().includes(search)
-    );
+    posts = posts.filter(post => {
+      const searchable = `${post.text || ""} ${post.author || ""} ${post.fileName || ""} faceangola fa`.toLowerCase();
+      return searchable.includes(search);
+    });
   }
 
   if (!posts.length) {
@@ -315,8 +445,9 @@ async function renderFeed() {
     const typeLabels = {
       text: "Texto",
       music: "Música",
-      video: "Vídeo",
-      image: "Imagem"
+      video: "Vídeo / Filme",
+      image: "Foto",
+      book: "Livro PDF"
     };
 
     article.innerHTML = `
@@ -370,37 +501,56 @@ async function publishPost() {
 
   const text = $("postText").value.trim();
   const type = $("postType").value;
-  const mediaUrl = $("mediaUrl").value.trim();
+  const file = $("mediaFile").files?.[0] || null;
+  const typedUrl = $("mediaUrl").value.trim();
+  const allowDownload = type === "text" ? false : $("allowDownload").checked;
 
-  if (!text && !mediaUrl) {
-    toast("Escreve alguma coisa ou coloca um link.");
+  if (!text && !file && !typedUrl) {
+    toast("Escreve algo, escolhe um ficheiro ou coloca um link.");
     return;
   }
 
-  if (mediaUrl && !validHttpUrl(mediaUrl)) {
+  if (!file && typedUrl && !validHttpUrl(typedUrl)) {
     toast("O link deve começar por http:// ou https://");
     return;
   }
 
   $("publishBtn").disabled = true;
+  $("uploadStatus").textContent = file ? "A preparar envio..." : "A publicar...";
 
   try {
+    let finalUrl = typedUrl;
+    let fileName = "";
+
+    if (file) {
+      const uploaded = await uploadMediaFile(file, type);
+      finalUrl = uploaded.downloadUrl;
+      fileName = uploaded.fileName;
+    }
+
     await addDoc(collection(db, "posts"), {
       uid: currentUser.uid,
       author: currentUser.displayName || currentUser.email,
       text,
       type,
-      mediaUrl,
+      mediaUrl: finalUrl,
+      fileName,
+      allowDownload,
       createdAt: serverTimestamp()
     });
 
     $("postText").value = "";
     $("mediaUrl").value = "";
+    $("mediaFile").value = "";
     $("postType").value = "text";
+    $("allowDownload").checked = true;
+    $("uploadStatus").textContent = "";
+    syncComposerByType();
 
     toast("Publicação criada na FACEANGOLA!");
   } catch (error) {
     console.error("ERRO AO PUBLICAR:", error);
+    $("uploadStatus").textContent = "";
     toast("Erro ao publicar: " + error.message);
   } finally {
     $("publishBtn").disabled = false;
@@ -592,7 +742,7 @@ async function submitAuth(event) {
       });
 
       updateUserInterface(auth.currentUser);
-      toast("Conta criada na FACEANGOLA!");
+      toast("Conta criada na FACEANGOLA! Já podes publicar e partilhar ficheiros.");
     } else {
       await signInWithEmailAndPassword(auth, email, password);
       toast("Sessão iniciada na FACEANGOLA!");
@@ -699,6 +849,7 @@ on("logoutBtn", "click", async () => {
 
 /* PUBLICAÇÕES E COMENTÁRIOS */
 
+on("postType", "change", syncComposerByType);
 on("publishBtn", "click", publishPost);
 on("commentForm", "submit", sendComment);
 on("searchInput", "input", renderFeed);
@@ -726,6 +877,7 @@ if (commentsDialog) {
 
 /* INÍCIO DA FACEANGOLA */
 
+syncComposerByType();
 setAuthMode("login");
 setView("feed");
 
