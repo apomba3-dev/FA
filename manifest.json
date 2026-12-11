@@ -1,19 +1,25 @@
 {
-  "name": "FA — Rede Social",
-  "short_name": "FA",
-  "description": "Conecta, partilha e descobre música e vídeos.",
+  "name": "FACEANGOLA — Rede Social",
+  "short_name": "FACEANGOLA",
+  "description": "Rede social angolana para partilhar publicações, música, vídeos e imagens.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f7fb",
+  "background_color": "#101827",
   "theme_color": "#101827",
   "icons": [
     {
       "src": "assets/fa-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "assets/fa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
