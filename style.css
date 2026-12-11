@@ -113,6 +113,15 @@ textarea {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* MENU LATERAL */
@@ -245,6 +254,137 @@ textarea {
   font-size: 14px;
 }
 
+/* PERFIL COM CAPA, FOTO E DESCRIÇÃO */
+
+.profile-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.profile-cover {
+  height: 155px;
+  background: linear-gradient(135deg, #1877f2, #0d47a1);
+  background-size: cover;
+  background-position: center;
+}
+
+.profile-info-bar {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: -36px;
+}
+
+.avatar-large {
+  width: 76px;
+  height: 76px;
+  font-size: 26px;
+  border: 4px solid var(--card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.profile-details {
+  flex: 1;
+  min-width: 180px;
+  padding-top: 38px;
+}
+
+.profile-details h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.profile-bio {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.small-btn {
+  width: auto !important;
+  padding: 0 12px;
+  font-size: 13px !important;
+}
+
+.edit-profile-form {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--line);
+  background: #f8f9fb;
+}
+
+.edit-profile-form h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.edit-profile-form input[type="text"],
+.edit-profile-form input[type="file"],
+.edit-profile-form textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.edit-profile-form input[type="text"] {
+  height: 40px;
+  padding: 0 12px;
+}
+
+.edit-profile-form textarea {
+  min-height: 74px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.edit-profile-form input[type="file"] {
+  padding: 8px 10px;
+}
+
+.edit-profile-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* JANELA DE PERFIL DE OUTRO MEMBRO */
+
+.member-cover {
+  border-radius: 10px;
+  margin-top: 34px;
+}
+
+.member-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -28px;
+  padding: 0 6px;
+}
+
+.member-header h2 {
+  margin: 28px 0 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.member-bio {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
 /* BANNER E COMPOSITOR */
 
 .auth-banner,
@@ -255,18 +395,6 @@ textarea {
   border-radius: 14px;
   padding: 14px;
   box-shadow: var(--shadow);
-}
-
-.auth-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.auth-banner p {
-  margin: 0;
-  font-size: 14px;
 }
 
 .composer h2 {
@@ -292,6 +420,31 @@ textarea {
   min-height: 84px;
   padding: 10px 12px;
   resize: vertical;
+}
+
+.blue-codes-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.code-chip {
+  border: 1px solid #cce0ff;
+  background: #e7f3ff;
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.code-chip:hover {
+  background: #d5e8ff;
 }
 
 .composer select,
@@ -340,6 +493,28 @@ textarea {
   color: var(--blue);
 }
 
+/* LETRAS AZUIS NAS PUBLICAÇÕES, COMENTÁRIOS E PERFIL */
+
+.blue-text {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.hashtag-link {
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hashtag-link:hover {
+  text-decoration: underline;
+}
+
+.mention-text {
+  color: var(--blue);
+  font-weight: 600;
+}
+
 /* BOTÕES */
 
 .primary-btn {
@@ -352,12 +527,6 @@ textarea {
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-}
-
-.auth-banner .primary-btn {
-  width: auto;
-  padding: 0 16px;
-  white-space: nowrap;
 }
 
 .primary-btn:hover:not(:disabled) {
@@ -419,6 +588,24 @@ textarea {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.post-author-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.post-author-trigger:hover strong {
+  color: var(--blue);
 }
 
 .post-author {
