@@ -1,4 +1,3 @@
-
 export const firebaseConfig = {
   apiKey: "AIzaSyDDxWEMJcz1BoVK7a_J_Bjds-zxQZJnmmvY",
   authDomain: "faredesocial.firebaseapp.com",
