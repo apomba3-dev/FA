@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
@@ -10,7 +9,9 @@
   --white: #ffffff;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -19,12 +20,27 @@ body {
   font-family: 'DM Sans', sans-serif;
 }
 
-button, input, textarea, select { font: inherit; }
-button { cursor: pointer; }
-
-h1, h2, h3, h4, .view-title, .menu-heading {
-  color: #0000ff;
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4,
+.view-title,
+.menu-heading {
+  color: var(--blue);
+}
+
+/* TOPBAR */
 
 .topbar {
   position: sticky;
@@ -35,7 +51,7 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   display: flex;
   align-items: center;
   gap: 14px;
-  background: white;
+  background: var(--white);
   border-bottom: 1px solid var(--line);
 }
 
@@ -55,7 +71,9 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   text-decoration: none;
 }
 
-.brand span { color: #ff7b35; }
+.brand span {
+  color: #ff7b35;
+}
 
 .search {
   flex: 1;
@@ -69,7 +87,9 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   outline: none;
 }
 
-.search:focus { border-color: var(--blue); }
+.search:focus {
+  border-color: var(--blue);
+}
 
 .avatar {
   width: 40px;
@@ -82,6 +102,8 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   font-weight: 800;
 }
 
+/* CONTEÚDO PRINCIPAL */
+
 .main-content {
   width: 100%;
   max-width: 850px;
@@ -89,7 +111,9 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   padding: 28px 18px 70px;
 }
 
-.welcome-row { margin-bottom: 20px; }
+.welcome-row {
+  margin-bottom: 20px;
+}
 
 .welcome-row h1 {
   margin: 0 0 5px;
@@ -101,8 +125,10 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   color: var(--muted);
 }
 
-.auth-banner, .composer, .post {
-  background: white;
+.auth-banner,
+.composer,
+.post {
+  background: var(--white);
   border: 1px solid var(--line);
   border-radius: 17px;
   padding: 18px;
@@ -117,15 +143,23 @@ h1, h2, h3, h4, .view-title, .menu-heading {
   flex-wrap: wrap;
 }
 
-.auth-banner p { margin: 0; }
-.composer h2 { margin-top: 0; }
+.auth-banner p {
+  margin: 0;
+}
 
-textarea, input, select {
+.composer h2 {
+  margin-top: 0;
+}
+
+textarea,
+input,
+select {
   width: 100%;
   padding: 13px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: #fff;
+  background: var(--white);
+  color: var(--ink);
   outline: none;
   margin-bottom: 11px;
 }
@@ -135,7 +169,9 @@ textarea {
   resize: vertical;
 }
 
-textarea:focus, input:focus, select:focus {
+textarea:focus,
+input:focus,
+select:focus {
   border-color: var(--blue);
 }
 
@@ -144,8 +180,13 @@ textarea:focus, input:focus, select:focus {
   border-radius: 11px;
   padding: 12px 19px;
   background: var(--blue);
-  color: white;
+  color: var(--white);
   font-weight: 700;
+}
+
+.primary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .secondary-btn {
@@ -153,7 +194,7 @@ textarea:focus, input:focus, select:focus {
   border: 1px solid var(--line);
   border-radius: 11px;
   padding: 12px;
-  background: white;
+  background: var(--white);
   color: var(--ink);
   margin-top: 9px;
 }
@@ -164,6 +205,8 @@ textarea:focus, input:focus, select:focus {
   color: var(--blue);
   padding: 12px 0;
 }
+
+/* PUBLICAÇÕES */
 
 .post-header {
   display: flex;
@@ -177,16 +220,32 @@ textarea:focus, input:focus, select:focus {
   place-items: center;
 }
 
-.post-author { flex: 1; }
+.post-author {
+  flex: 1;
+  min-width: 0;
+}
 
 .post-author strong {
   display: block;
   color: var(--blue);
+  overflow-wrap: anywhere;
 }
 
-.post-author small, .post-time {
+.post-author small,
+.post-time {
   color: var(--muted);
   font-size: 12px;
+}
+
+.delete-btn {
+  border: 0;
+  background: #fff2f2;
+  color: #c62828;
+  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  flex-shrink: 0;
 }
 
 .post-text {
@@ -203,6 +262,34 @@ textarea:focus, input:focus, select:focus {
   border-radius: 12px;
   margin-top: 12px;
   background: #f2f3f7;
+}
+
+.audio-wrapper {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f7f8fc;
+  border: 1px solid var(--line);
+}
+
+.post-audio {
+  width: 100%;
+  display: block;
+}
+
+.media-link,
+.download-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.media-link {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #eeeeff;
 }
 
 .post-actions {
@@ -225,9 +312,11 @@ textarea:focus, input:focus, select:focus {
 .action-btn.active {
   background: #eeeeff;
   color: var(--blue);
+  font-weight: 600;
 }
 
-.empty, .loading {
+.empty,
+.loading {
   padding: 30px 15px;
   text-align: center;
   color: var(--muted);
@@ -240,7 +329,7 @@ textarea:focus, input:focus, select:focus {
   position: fixed;
   inset: 0;
   z-index: 998;
-  background: rgba(12,18,32,.48);
+  background: rgba(12, 18, 32, 0.48);
 }
 
 .menu-drawer:not([hidden]) {
@@ -255,13 +344,14 @@ textarea:focus, input:focus, select:focus {
   height: 100dvh;
   overflow-y: auto;
   padding: 22px 18px;
-  background: white;
-  box-shadow: 12px 0 35px rgba(0,0,0,.15);
+  background: var(--white);
+  box-shadow: 12px 0 35px rgba(0, 0, 0, 0.15);
   border-radius: 0 18px 18px 0;
-  animation: menuOpen .2s ease;
+  animation: menuOpen 0.2s ease;
 }
 
-#mainMenu[hidden], #menuBackdrop[hidden] {
+#mainMenu[hidden],
+#menuBackdrop[hidden] {
   display: none !important;
 }
 
@@ -314,7 +404,8 @@ textarea:focus, input:focus, select:focus {
   font-weight: 600;
 }
 
-.nav-item:hover, .nav-item.active {
+.nav-item:hover,
+.nav-item.active {
   background: #eeeeff;
   color: var(--blue);
 }
@@ -332,14 +423,16 @@ textarea:focus, input:focus, select:focus {
   border: 0;
   border-radius: 18px;
   padding: 24px;
-  box-shadow: 0 15px 50px rgba(0,0,0,.2);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
 }
 
 .modal::backdrop {
-  background: rgba(10,15,30,.55);
+  background: rgba(10, 15, 30, 0.55);
 }
 
-.modal h2 { margin-top: 0; }
+.modal h2 {
+  margin-top: 0;
+}
 
 .modal-close {
   float: right;
@@ -349,11 +442,6 @@ textarea:focus, input:focus, select:focus {
   width: 34px;
   height: 34px;
   font-size: 22px;
-}
-
-#authMessage {
-  color: #d33;
-  font-size: 13px;
 }
 
 .comments-box {
@@ -367,7 +455,9 @@ textarea:focus, input:focus, select:focus {
   overflow-wrap: anywhere;
 }
 
-.comment strong { color: var(--blue); }
+.comment strong {
+  color: var(--blue);
+}
 
 #commentForm {
   display: flex;
@@ -383,51 +473,60 @@ textarea:focus, input:focus, select:focus {
 /* LOGIN EM ECRÃ COMPLETO */
 
 #authDialog {
-  width: 100%;
-  max-width: 100%;
-  height: 100%;
-  max-height: 100%;
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: #f5f7fb;
+  background: var(--paper);
+  color: var(--ink);
   overflow-y: auto;
 }
 
+#authDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 #authDialog::backdrop {
-  background: #f5f7fb;
+  background: var(--paper);
 }
 
 #authDialog form {
-  min-height: 100%;
   width: 100%;
   max-width: 480px;
+  min-height: 100%;
   margin: auto;
-  padding: 35px 25px;
+  padding: 105px 25px 35px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-}
-
-#authDialog h2 {
-  font-size: 32px;
-  text-align: center;
-  margin-bottom: 12px;
-  color: #0000ff;
 }
 
 #authDialog::before {
   content: "FA";
   display: block;
   position: absolute;
-  top: 12%;
+  top: 24px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 65px;
-  font-weight: 800;
-  color: #0000ff;
+  color: var(--blue);
+  font: 800 54px/1 'Space Grotesk', sans-serif;
   pointer-events: none;
+}
+
+#authDialog h2 {
+  color: var(--blue);
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 16px;
 }
 
 #authDialog input {
@@ -442,12 +541,15 @@ textarea:focus, input:focus, select:focus {
 }
 
 #authDialog .modal-close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
+  display: none;
 }
 
-#authMessage { text-align: center; }
+#authMessage {
+  color: #c62828;
+  font-size: 13px;
+  text-align: center;
+  margin: 8px 0 0;
+}
 
 /* NOTIFICAÇÃO */
 
@@ -457,168 +559,56 @@ textarea:focus, input:focus, select:focus {
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background: #172033;
-  color: white;
+  background: var(--ink);
+  color: var(--white);
   padding: 12px 18px;
   border-radius: 12px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .2s;
+  transition: opacity 0.2s;
 }
 
-.toast.show { opacity: 1; }
+.toast.show {
+  opacity: 1;
+}
 
 @keyframes menuOpen {
-  from { opacity: 0; transform: translateX(-15px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 /* TELEMÓVEIS */
 
-@media(max-width:600px) {
+@media (max-width: 600px) {
   .topbar {
     padding: 0 10px;
     gap: 9px;
   }
 
-  .brand { font-size: 23px; }
-  .search { padding: 10px; }
+  .brand {
+    font-size: 23px;
+  }
+
+  .search {
+    padding: 10px;
+  }
 
   .main-content {
     padding: 20px 13px 60px;
   }
 
-  .welcome-row h1 { font-size: 24px; }
+  .welcome-row h1 {
+    font-size: 24px;
+  }
 
   .auth-banner {
     align-items: stretch;
     flex-direction: column;
   }
-}
-
-/* CORREÇÃO: LOGIN EM ECRÃ INTEIRO */
-#authDialog[open] {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 20px !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-sizing: border-box !important;
-  overflow-y: auto !important;
-  background: #f5f7fb !important;
-  color: #172033 !important;
-}
-
-#authDialog[open] form {
-  width: 100% !important;
-  max-width: 450px !important;
-  min-height: 100% !important;
-  margin: 0 auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  box-sizing: border-box !important;
-}
-
-#authDialog::backdrop {
-  background: #f5f7fb !important;
-}
-
-/* FA - LOGIN VERDADEIRAMENTE EM ECRÃ INTEIRO */
-
-#authDialog {
-  position: fixed !important;
-  inset: 0 !important;
-  display: none;
-  width: 100% !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  max-width: 100% !important;
-  max-height: 100vh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: #f5f7fb !important;
-  overflow-y: auto !important;
-  box-sizing: border-box !important;
-}
-
-#authDialog[open] {
-  display: flex !important;
-  flex-direction: column;
-}
-
-#authDialog::backdrop {
-  background: #f5f7fb !important;
-}
-
-#authDialog form {
-  width: 100% !important;
-  max-width: 480px !important;
-  min-height: 100% !important;
-  margin: auto !important;
-  padding: 90px 25px 35px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  box-sizing: border-box !important;
-}
-
-#authDialog::before {
-  content: "FA";
-  display: block;
-  position: absolute;
-  top: 25px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #0000ff;
-  font-size: 55px;
-  font-weight: 800;
-  pointer-events: none;
-}
-
-#authDialog h2 {
-  color: #0000ff !important;
-  font-size: 30px;
-  text-align: center;
-}
-
-#authDialog input {
-  padding: 16px;
-  border-radius: 13px;
-  margin-bottom: 15px;
-}
-
-#authDialog .primary-btn {
-  padding: 16px;
-  font-size: 16px;
-}
-
-#authDialog .modal-close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  z-index: 5;
-}
-
-/* ESCONDER X APENAS NO LOGIN DA FA */
-#authDialog .modal-close {
-  display: none !important;
-}
-/* REMOVER X DO ECRÃ DE LOGIN */
-#authDialog button,
-#authDialog .modal-close,
-#authDialog::backdrop {
-  /* manter o diálogo sem botão de fechar */
-}
-
-#authDialog button.modal-close {
-  display: none !important;
 }
