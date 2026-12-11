@@ -14,15 +14,18 @@ service cloud.firestore {
 
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasAll(['uid', 'author', 'text', 'type', 'mediaUrl', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'author', 'text', 'type', 'mediaUrl', 'fileName', 'allowDownload', 'createdAt'])
         && request.resource.data.author is string
         && request.resource.data.author.size() > 0
         && request.resource.data.author.size() <= 100
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 1500
-        && request.resource.data.type in ['text', 'music', 'video', 'image']
+        && request.resource.data.type in ['text', 'music', 'video', 'image', 'book']
         && request.resource.data.mediaUrl is string
-        && request.resource.data.mediaUrl.size() <= 1000;
+        && request.resource.data.mediaUrl.size() <= 2000
+        && request.resource.data.fileName is string
+        && request.resource.data.fileName.size() <= 200
+        && request.resource.data.allowDownload is bool;
 
       allow update: if isOwner(resource.data.uid)
         && request.resource.data.uid == resource.data.uid;
