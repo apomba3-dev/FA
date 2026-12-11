@@ -8,14 +8,14 @@
   <!-- IDENTIDADE OFICIAL -->
   <title>FACEANGOLA (FA) – REDE SOCIAL ANGOLANA</title>
 
-  <meta name="description" content="FACEANGOLA é uma rede social angolana onde podes partilhar publicações, descobrir música, vídeos e imagens e conectar-te com pessoas.">
-  <meta name="keywords" content="FACEANGOLA, FA, rede social angolana, música, vídeos, imagens, publicações">
+  <meta name="description" content="FACEANGOLA é uma rede social angolana onde podes partilhar publicações, descobrir música, vídeos, fotos e livros PDF e conectar-te com pessoas.">
+  <meta name="keywords" content="FACEANGOLA, FA, rede social angolana, música, vídeos, filmes, fotos, livros PDF, publicações">
   <meta name="author" content="FACEANGOLA">
   <meta name="robots" content="index, follow">
 
   <!-- GOOGLE E REDES SOCIAIS -->
   <meta property="og:title" content="FACEANGOLA (FA) – REDE SOCIAL ANGOLANA">
-  <meta property="og:description" content="A tua rede social, a tua comunidade. Música, vídeos, imagens e publicações.">
+  <meta property="og:description" content="A tua rede social, a tua comunidade. Música, vídeos, filmes, fotos, livros PDF e publicações.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://apomba3-dev.github.io/FA/">
   <meta property="og:site_name" content="FACEANGOLA">
@@ -25,7 +25,7 @@
   <link rel="apple-touch-icon" href="assets/fa-icon.svg">
   <link rel="manifest" href="manifest.json">
 
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
@@ -60,8 +60,9 @@
   <nav>
     <button class="nav-item active" type="button" data-view="feed">🏠 Início</button>
     <button class="nav-item" type="button" data-view="music">🎵 Música</button>
-    <button class="nav-item" type="button" data-view="videos">🎬 Vídeos</button>
-    <button class="nav-item" type="button" data-view="images">🖼️ Imagens</button>
+    <button class="nav-item" type="button" data-view="videos">🎬 Vídeos / Filmes</button>
+    <button class="nav-item" type="button" data-view="images">🖼️ Fotos</button>
+    <button class="nav-item" type="button" data-view="books">📚 Livros PDF</button>
     <button class="nav-item" type="button" data-view="saved">🔖 Guardados</button>
     <button class="nav-item" type="button" data-view="profile">👤 Meu perfil</button>
   </nav>
@@ -90,16 +91,30 @@
   <section id="composer" class="composer" hidden>
     <h2>Criar publicação</h2>
 
-    <textarea id="postText" placeholder="O que queres partilhar?"></textarea>
+    <textarea id="postText" placeholder="Escreve uma descrição, título da música/filme/livro ou o que queres partilhar..."></textarea>
 
     <select id="postType" aria-label="Tipo de publicação">
       <option value="text">Publicação de texto</option>
-      <option value="music">Música</option>
-      <option value="video">Vídeo</option>
-      <option value="image">Imagem</option>
+      <option value="music">Música (áudio)</option>
+      <option value="video">Vídeo / Filme</option>
+      <option value="image">Foto / Imagem</option>
+      <option value="book">Livro (PDF)</option>
     </select>
 
-    <input id="mediaUrl" type="url" placeholder="Link da música, vídeo ou imagem (opcional)">
+    <div id="fileFieldWrapper" hidden>
+      <label for="mediaFile" class="file-label">Escolher ficheiro do dispositivo</label>
+      <input id="mediaFile" type="file">
+      <small id="fileHint" class="field-hint"></small>
+    </div>
+
+    <input id="mediaUrl" type="url" placeholder="Ou cola um link direto (opcional)">
+
+    <label class="checkbox-row" id="allowDownloadWrapper" hidden>
+      <input id="allowDownload" type="checkbox" checked>
+      <span>Permitir que outros utilizadores baixem este ficheiro</span>
+    </label>
+
+    <p id="uploadStatus" class="upload-status" aria-live="polite"></p>
 
     <button id="publishBtn" class="primary-btn" type="button">Publicar</button>
   </section>
@@ -159,7 +174,7 @@
 
 <div id="toast" class="toast"></div>
 
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
