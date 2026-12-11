@@ -25,7 +25,7 @@
   <link rel="apple-touch-icon" href="assets/fa-icon.svg">
   <link rel="manifest" href="manifest.json">
 
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 
 <body>
@@ -50,7 +50,7 @@
   </div>
 
   <div class="profile-mini">
-    <div class="avatar">FA</div>
+    <div id="menuAvatar" class="avatar">FA</div>
     <div>
       <strong id="menuUserName">Visitante</strong>
       <small id="menuUserEmail">Entra na tua conta</small>
@@ -83,6 +83,43 @@
     </div>
   </section>
 
+  <!-- SECÇÃO DO PERFIL (CAPA, FOTO DE PERFIL E DESCRIÇÃO) -->
+  <section id="profileCard" class="profile-card" hidden>
+    <div id="profileCover" class="profile-cover"></div>
+
+    <div class="profile-info-bar">
+      <div id="profileAvatarLarge" class="avatar avatar-large">FA</div>
+      <div class="profile-details">
+        <h2 id="profileDisplayName">Utilizador FACEANGOLA</h2>
+        <p id="profileBioText" class="profile-bio">Sem descrição ainda.</p>
+      </div>
+      <button id="toggleEditProfileBtn" class="secondary-btn small-btn" type="button">✏️ Editar perfil</button>
+    </div>
+
+    <form id="editProfileForm" class="edit-profile-form" hidden>
+      <h3>Personalizar Perfil</h3>
+
+      <label class="file-label" for="profileNameInput">Nome no perfil</label>
+      <input id="profileNameInput" type="text" placeholder="O teu nome" required>
+
+      <label class="file-label" for="profileBioInput">Descrição do perfil (podes usar #hashtags, @menções ou [azul]texto[/azul])</label>
+      <textarea id="profileBioInput" placeholder="Escreve algo sobre ti, a tua província, gostos ou trabalho..."></textarea>
+
+      <label class="file-label" for="avatarFileInput">Alterar foto de perfil</label>
+      <input id="avatarFileInput" type="file" accept="image/*">
+
+      <label class="file-label" for="coverFileInput">Alterar foto de capa</label>
+      <input id="coverFileInput" type="file" accept="image/*">
+
+      <p id="profileSaveStatus" class="upload-status" aria-live="polite"></p>
+
+      <div class="edit-profile-actions">
+        <button id="saveProfileBtn" class="primary-btn" type="submit">Guardar perfil</button>
+        <button id="cancelEditProfileBtn" class="secondary-btn" type="button">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
   <section id="authBanner" class="auth-banner" hidden>
     <p>Entra na FACEANGOLA para publicar, gostar e comentar.</p>
     <button id="bannerLogin" class="primary-btn" type="button">Entrar / Criar conta</button>
@@ -91,101 +128,9 @@
   <section id="composer" class="composer" hidden>
     <h2>Criar publicação</h2>
 
-    <textarea id="postText" placeholder="Escreve uma descrição, título da música/filme/livro ou o que queres partilhar..."></textarea>
+    <textarea id="postText" placeholder="Escreve algo... Usa [azul]texto[/azul], #angola ou @nome para letras azuis!"></textarea>
 
-    <select id="postType" aria-label="Tipo de publicação">
-      <option value="text">Publicação de texto</option>
-      <option value="music">Música (áudio)</option>
-      <option value="video">Vídeo / Filme</option>
-      <option value="image">Foto / Imagem</option>
-      <option value="book">Livro (PDF)</option>
-    </select>
-
-    <div id="fileFieldWrapper" hidden>
-      <label for="mediaFile" class="file-label">Escolher ficheiro do dispositivo</label>
-      <input id="mediaFile" type="file">
-      <small id="fileHint" class="field-hint"></small>
-    </div>
-
-    <input id="mediaUrl" type="url" placeholder="Ou cola um link direto (opcional)">
-
-    <label class="checkbox-row" id="allowDownloadWrapper" hidden>
-      <input id="allowDownload" type="checkbox" checked>
-      <span>Permitir que outros utilizadores baixem este ficheiro</span>
-    </label>
-
-    <p id="uploadStatus" class="upload-status" aria-live="polite"></p>
-
-    <button id="publishBtn" class="primary-btn" type="button">Publicar</button>
-  </section>
-
-  <section id="feed" class="feed">
-    <p class="loading">A carregar publicações...</p>
-  </section>
-
-</main>
-
-<!-- AUTENTICAÇÃO -->
-<dialog id="authDialog" class="modal">
-  <form id="authForm">
-
-    <button type="button" class="modal-close" data-close="authDialog" aria-label="Fechar janela">×</button>
-
-    <h2 id="authTitle">Entrar na FACEANGOLA</h2>
-
-    <input id="authName" type="text" placeholder="O teu nome" hidden>
-
-    <input id="authEmail" type="email" placeholder="Email" required>
-
-    <input id="authPassword" type="password" placeholder="Palavra-passe" required minlength="6">
-
-    <button id="forgotPassword" class="text-btn" type="button">
-      Esqueceste-te da palavra-passe?
-    </button>
-
-    <button id="authSubmit" class="primary-btn" type="submit">
-      Entrar
-    </button>
-
-    <button id="authSwitch" class="text-btn" type="button">
-      Criar uma conta
-    </button>
-
-    <p id="authMessage"></p>
-
-  </form>
-</dialog>
-
-<!-- COMENTÁRIOS -->
-<dialog id="commentsDialog" class="modal">
-  <div class="comments-box">
-
-    <button type="button" class="modal-close" data-close="commentsDialog" aria-label="Fechar comentários">×</button>
-
-    <h2>Comentários</h2>
-
-    <div id="commentsList"></div>
-
-    <form id="commentForm">
-      <input id="commentInput" type="text" placeholder="Escreve um comentário..." required>
-      <button class="primary-btn" type="submit">Enviar</button>
-    </form>
-
-  </div>
-</dialog>
-
-<div id="toast" class="toast"></div>
-
-<script type="module" src="app.js?v=9"></script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(err => {
-        console.error("Erro ao registar Service Worker:", err);
-      });
-    });
-  }
-</script>
-
-</body>
-</html>
+    <div class="blue-codes-hint">
+      <span>Códigos azuis:</span>
+      <button type="button" class="code-chip" data-insert="[azul]Texto azul[/azul]">[azul]...[/azul]</button>
+      <button type="button" class="code-chip" data-insert="#FACEANG
